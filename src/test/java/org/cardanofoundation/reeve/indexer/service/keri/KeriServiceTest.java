@@ -232,6 +232,53 @@ class KeriServiceTest {
     }
 
     @Test
+    void verifyIdentityTxCorrelatesAWalletAttestedReportByTheWrappedPayloadSaid() {
+        // Report Publish & Attest: the wallet seals the payload SAID wrapping the report's 1447 digest,
+        // exactly like a wallet-attested document.
+        Coring.KeyEvents keyEvents = mock(Coring.KeyEvents.class);
+        when(signifyClient.keyEvents()).thenReturn(keyEvents);
+        mockKeyEventsGet(keyEvents, "EAID1", kelAnchoring("wallet-payload-said"));
+
+        KeriService keriService = service(Optional.of(signifyClient), true);
+        ReportEntity report = ReportEntity.builder().id(1L).txHash("tx1")
+                .metadataHash("hash-abc").organisationId("org-1").build();
+        when(reportRepository.findByTxHash("tx1")).thenReturn(Optional.of(report));
+        when(credentialRepository.findById("EAID1"))
+                .thenReturn(Optional.of(CredentialEntity.builder().prefixId("EAID1").valid(true).build()));
+        when(payloadSaidFactory.expectedPayloadSaid("hash-abc", "EAID1")).thenReturn("wallet-payload-said");
+
+        IdentityEventEntity identityEntity = IdentityEventEntity.builder()
+                .txHash("tx1").sequenceNumber("0").dataHash("wallet-payload-said").identifier("EAID1")
+                .type("ATTEST").build();
+
+        keriService.verifyIdentityTx(identityEntity);
+
+        assertTrue(report.isIdentityVerified());
+        assertEquals("EAID1", report.getIdentifier());
+        verify(reportRepository).save(report);
+        verify(documentRepository, never()).findByTxHash(any());
+    }
+
+    @Test
+    void verifyIdentityTxLeavesAReportUnverifiedWhenNeitherContractMatches() {
+        KeriService keriService = service(Optional.of(signifyClient), true);
+        ReportEntity report = ReportEntity.builder().id(1L).txHash("tx1")
+                .metadataHash("hash-abc").organisationId("org-1").build();
+        when(reportRepository.findByTxHash("tx1")).thenReturn(Optional.of(report));
+        when(payloadSaidFactory.expectedPayloadSaid("hash-abc", "EAID1")).thenReturn("another-payload-said");
+
+        IdentityEventEntity identityEntity = IdentityEventEntity.builder()
+                .txHash("tx1").sequenceNumber("0").dataHash("wallet-payload-said").identifier("EAID1")
+                .type("ATTEST").build();
+
+        keriService.verifyIdentityTx(identityEntity);
+
+        assertFalse(report.isIdentityVerified());
+        verify(reportRepository, never()).save(any());
+        verifyNoInteractions(credentialRepository);
+    }
+
+    @Test
     void verifyIdentityTxCorrelatesAWalletAttestationByTheWrappedPayloadSaid() {
         // The wallet seals the SAID of the payload WRAPPING the manifest digest, not the digest itself,
         // so the raw equality above cannot match it. This second contract is what covers that, and it
