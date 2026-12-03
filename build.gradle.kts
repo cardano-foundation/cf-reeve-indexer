@@ -20,15 +20,6 @@ java {
 repositories {
     mavenLocal()
     mavenCentral()
-    maven {
-        name = "Central Portal Snapshots"
-        url = uri("https://central.sonatype.com/repository/maven-snapshots/")
-
-        // Only search this repository for the specific dependency
-        content {
-            includeModule("id.veridian", "signify")
-        }
-    }
 }
 
 dependencies {
@@ -43,7 +34,7 @@ dependencies {
     implementation("com.opencsv:opencsv:5.11")
 
     // Keri
-    implementation("id.veridian:signify:0.1.2-66227de-SNAPSHOT")
+    implementation("id.veridian:signify:0.1.3")
 
     // Yaci store
     implementation("com.bloxbean.cardano:cardano-client-crypto:0.6.0")
