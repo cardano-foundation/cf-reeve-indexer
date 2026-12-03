@@ -47,11 +47,14 @@ export const useLandingOrganisations = (
     })
   }, [organisations, organisationsLastUpdated])
 
-  const filteredItems = useMemo(() => {
-    const query = search.trim().toLowerCase()
+  const hasToolbar = items.length > pageSize
 
-    return items.filter((item) => !query || item.name.toLowerCase().includes(query)).sort(SORTERS[sort])
-  }, [items, search, sort])
+  const filteredItems = useMemo(() => {
+    const query = hasToolbar ? search.trim().toLowerCase() : ''
+    const sorter = SORTERS[hasToolbar ? sort : DEFAULT_LANDING_ORGANISATIONS_FILTERS_VALUES.sort]
+
+    return items.filter((item) => !query || item.name.toLowerCase().includes(query)).sort(sorter)
+  }, [items, search, sort, hasToolbar])
 
   const columns = getGridColumns(filteredItems.length)
   const pageCount = Math.ceil(filteredItems.length / pageSize)
@@ -60,6 +63,7 @@ export const useLandingOrganisations = (
 
   return {
     items,
+    hasToolbar,
     filteredCount: filteredItems.length,
     columns,
     visibleItems,
