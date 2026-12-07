@@ -1,5 +1,8 @@
 package org.cardanofoundation.reeve.indexer.service.keri;
 
+import java.time.Duration;
+
+import id.veridian.signify.app.coring.Operations;
 import id.veridian.signify.generated.keria.model.FailedOperation;
 import id.veridian.signify.generated.keria.model.Operation;
 import id.veridian.signify.generated.keria.model.OperationStatus;
@@ -18,6 +21,12 @@ import id.veridian.signify.generated.keria.model.OperationStatus;
 public final class KeriOperations {
 
     private KeriOperations() {
+    }
+
+    public static Operations.WaitOptions boundedWait(Duration timeout) {
+        return Operations.WaitOptions.builder()
+                .abortSignal(Operations.AbortSignal.builder().timeout(timeout.toMillis()).build())
+                .build();
     }
 
     /**

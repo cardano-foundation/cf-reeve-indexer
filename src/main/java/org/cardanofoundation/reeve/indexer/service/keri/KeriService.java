@@ -72,7 +72,9 @@ public class KeriService {
                     // wait RETURNS a done FailedOperation rather than throwing it, so the result is
                     // checked: a failed resolve throws here, is caught below and stays retryable.
                     var completed = KeriOperations.requireNotFailed(
-                            c.operations().wait(c.oobis().resolve(oobi, null)), "OOBI resolve " + oobi);
+                            c.operations().wait(c.oobis().resolve(oobi, null),
+                                    KeriOperations.boundedWait(keriProperties.getResolveTimeout())),
+                            "OOBI resolve " + oobi);
                     if (completed != null) {
                         resolvedOobis.add(oobi);
                     }

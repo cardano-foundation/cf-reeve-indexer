@@ -46,6 +46,8 @@ public class KeriProperties {
     /** Per-schema KERI credential trust registry entries. See {@link CredentialSchema}. */
     private List<CredentialSchema> credentialSchemas = new ArrayList<>();
 
+    private Duration resolveTimeout = Duration.ofSeconds(30);
+
     /**
      * Poll interval for {@code KeriNotificationCorrelator}'s synchronous wait loop against the
      * agent's notification queue during the card-attestation ceremony.

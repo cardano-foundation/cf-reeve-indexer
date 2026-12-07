@@ -12,7 +12,7 @@ OOBIs are used in the KERI (Key Event Receipt Infrastructure) framework to facil
 It is mandatory to resolve them otherwise the identifiers won't be known to your system.
 
 - GLEIF - GLEIF is the global trust anchor that defines the governance and issues vLEI credentials through Qualified vLEI Issuers like Provenant.
-  - https://gleif-it.github.io/.well-known/keri/oobi/EINmHd5g7iV-UldkkkKyBIH052bIyxZNBn9pq-zNrYoS
+  - https://gleif-it.github.io/oobi/EINmHd5g7iV-UldkkkKyBIH052bIyxZNBn9pq-zNrYoS/index.json
 - Provenant -  a Qualified vLEI Issuer (QvLEI-I) that issues verifiable LEI credentials on behalf of the Global Legal Entity Identifier Foundation (GLEIF).
   - http://euro.origincloud.net:3902/oobi/ED88Jn6CnWpNbSYz6vp9DOSpJH2_Di5MSwWTf1l34JJm
 - Grant Thornton Legal Entity - An audited legal entity registered with GLEIF

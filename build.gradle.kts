@@ -6,6 +6,8 @@ plugins {
     id("java")
 }
 
+extra["flyway.version"] = "10.22.0"
+
 group = "org.cardanofoundation"
 // x-release-please-start-version
 version = "1.6.1"
