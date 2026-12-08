@@ -178,7 +178,9 @@ public class KeriService {
     private void verifyAndSaveReport(ReportEntity report, IdentityEventEntity identityEntity) {
         try {
             log.info("MetadataHash {} identiyEntityEventHash {}", report.getMetadataHash(), identityEntity.getDataHash());
-            if (Objects.equals(report.getMetadataHash(), identityEntity.getDataHash())) {
+            // Same two contracts as documents (see verifyAndSaveDocument): a backend-anchored digest,
+            // or a wallet-anchored payload SAID wrapping it (report Publish & Attest).
+            if (matchesAttestation(report.getMetadataHash(), report.getTxHash(), identityEntity)) {
                 if (attestationGatePassed(identityEntity)) {
                     report.setIdentifier(identityEntity.getIdentifier());
                     report.setIdentityVerified(true);
@@ -226,18 +228,25 @@ public class KeriService {
 
     /** @return whether this ATTEST authorises this document under either contract (see above). */
     public boolean matchesAttestation(DocumentEntity document, IdentityEventEntity identityEntity) {
-        if (Objects.equals(document.getMetadataHash(), identityEntity.getDataHash())) {
+        return matchesAttestation(document.getMetadataHash(), document.getTxHash(), identityEntity);
+    }
+
+    /**
+     * @return whether this ATTEST authorises the label-1447 record with this {@code metadataHash}
+     *         (a report or a document) under either contract described on {@link #verifyAndSaveDocument}
+     */
+    private boolean matchesAttestation(String metadataHash, String txHash, IdentityEventEntity identityEntity) {
+        if (Objects.equals(metadataHash, identityEntity.getDataHash())) {
             return true;
         }
-        String expectedPayloadSaid = payloadSaidFactory.expectedPayloadSaid(document.getMetadataHash(),
+        String expectedPayloadSaid = payloadSaidFactory.expectedPayloadSaid(metadataHash,
                 identityEntity.getIdentifier());
         if (expectedPayloadSaid == null) {
             return false;
         }
         boolean matches = expectedPayloadSaid.equals(identityEntity.getDataHash());
         if (matches) {
-            log.info("Document tx {} correlated via the wallet-anchored payload SAID {}",
-                    document.getTxHash(), expectedPayloadSaid);
+            log.info("Tx {} correlated via the wallet-anchored payload SAID {}", txHash, expectedPayloadSaid);
         }
         return matches;
     }
