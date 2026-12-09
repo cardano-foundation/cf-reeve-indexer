@@ -16,6 +16,10 @@ import { ViewPublicResourcesUserGuide } from 'modules/public-resources-user-guid
 import { ViewPublicTransactions } from 'modules/public-transactions/view/ViewPublicTransactions.component.tsx'
 import { ProtectedRoute } from 'routes/ProtectedRoute.tsx'
 
+// NOTE: the documents module (documents, document detail and card issuance) was released by mistake.
+// It is hidden from the UI until it is ready; the code and backend stay in place. Set to true to enable it again.
+export const IS_DOCUMENTS_ENABLED = false
+
 export const ROUTES = {
   ROOT: '/',
   // NOTE: [LOB-2061] revoke dashboard route since it requires additional changes
@@ -74,7 +78,7 @@ export const router = createBrowserRouter(
         {/* NOTE: [LOB-2061] revoke dashboard route since it requires additional changes */}
         {/* <Route element={<ViewPublicDashboard />} path={ROUTES.PUBLIC_DASHBOARD} /> */}
         {/* No ProtectedRoute: card issuance is permissionless and every card endpoint is public. */}
-        <Route element={<ViewCardIssuance />} path={ROUTES.CARD_ISSUANCE} />
+        {IS_DOCUMENTS_ENABLED && <Route element={<ViewCardIssuance />} path={ROUTES.CARD_ISSUANCE} />}
         <Route element={<ProtectedRoute element={<ViewReportsPublic />} />} path={ROUTES.PUBLIC_REPORTS} />
         <Route element={<ProtectedRoute element={<ViewReportsPublic />} />} path={ROUTES.PUBLIC_REPORTS_WITH_ORG} />
         <Route element={<ProtectedRoute element={<ViewReportsPublic />} />} path={ROUTES.PUBLIC_REPORT_DETAIL} />
@@ -86,9 +90,13 @@ export const router = createBrowserRouter(
           <Route element={<ProtectedRoute element={<ViewPublicEvents />} />} path={ROUTES.PUBLIC_PROJECTS_EVENTS} />
           <Route element={<ProtectedRoute element={<ViewPublicEvents />} />} path={ROUTES.PUBLIC_PROJECTS_EVENTS_WITH_ORG} />
         </Route>
-        <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS} />
-        <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS_WITH_ORG} />
-        <Route element={<ProtectedRoute element={<ViewPublicDocumentDetail />} />} path={ROUTES.PUBLIC_DOCUMENT_DETAIL} />
+        {IS_DOCUMENTS_ENABLED && (
+          <>
+            <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS} />
+            <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS_WITH_ORG} />
+            <Route element={<ProtectedRoute element={<ViewPublicDocumentDetail />} />} path={ROUTES.PUBLIC_DOCUMENT_DETAIL} />
+          </>
+        )}
         <Route element={<Outlet />} path={ROUTES.PUBLIC_RESOURCES}>
           <Route element={<ViewPublicResources />} index />
           <Route element={<ViewPublicResourcesGlossary />} path={ROUTES.PUBLIC_RESOURCES_GLOSSARY} />

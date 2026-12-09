@@ -6,7 +6,7 @@ import { useLocationState } from 'hooks'
 import { useCurrentOrganisationId } from 'libs/layout-kit/layout-public/hooks/useCurrentOrganisationId.ts'
 import { LayoutBottomNavigation } from 'libs/layout-kit/sections/LayoutBottomNavigation/LayoutBottomNavigation.component.tsx'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
-import { PATHS, getOrgPath } from 'routes'
+import { IS_DOCUMENTS_ENABLED, PATHS, getOrgPath } from 'routes'
 
 export const LayoutPublicBottomNavigation = () => {
   const { t } = useTranslations()
@@ -73,12 +73,14 @@ export const LayoutPublicBottomNavigation = () => {
           to={projectsPath}
         />
       ]}
-      <LayoutBottomNavigation.Action
-        component={RouterLink}
-        icon={<DocumentText color={theme.palette.primary.main} size={24} variant={isDocuments ? 'Bold' : 'Outline'} />}
-        label={t({ id: 'publicDocuments' })}
-        to={documentsPath}
-      />
+      {IS_DOCUMENTS_ENABLED && (
+        <LayoutBottomNavigation.Action
+          component={RouterLink}
+          icon={<DocumentText color={theme.palette.primary.main} size={24} variant={isDocuments ? 'Bold' : 'Outline'} />}
+          label={t({ id: 'publicDocuments' })}
+          to={documentsPath}
+        />
+      )}
       <LayoutBottomNavigation.Action
         component={RouterLink}
         icon={<Book1 color={theme.palette.primary.main} size={24} variant={isResources ? 'Bold' : 'Outline'} />}
