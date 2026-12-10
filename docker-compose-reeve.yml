@@ -17,11 +17,13 @@ services:
       - SPRING_PROFILES_ACTIVE=docker-devkit
       - REEVE_SCRIPT_PATH=/app/plutus.json
       - STORE_CARDANO_HOST=${STORE_CARDANO_HOST:-host.docker.internal}
-      - KERI_ENABLED=${KERI_ENABLED:-true}
-      - KERI_OOBIS=${KERI_OOBIS:-https://keria-ext.dev.idw-sandboxes.cf-deployments.org/oobi/EBZp6edrImtyoDK5meMtvWLyxqN69Ls0FNqkmUM11R6r/agent/EM1ckXW6YliQy_t8q4jVAYg9ignJN4tuFFNr3wROPpLd}
-      - KERI_URL=${KERI_URL:-https://keria.dev.idw-sandboxes.cf-deployments.org}
-      - KERI_BOOT_URL=${KERI_BOOT_URL:-https://keria-boot.dev.idw-sandboxes.cf-deployments.org}
-      - KERI_DEMO_ISSUER_AID=${KERI_DEMO_ISSUER_AID:-EBZp6edrImtyoDK5meMtvWLyxqN69Ls0FNqkmUM11R6r}
+      - KERI_ENABLED=${KERI_ENABLED:-false}
+      - KERI_OOBIS=${KERI_OOBIS:-}
+      - KERI_URL=${KERI_URL:-}
+      - KERI_BOOT_URL=${KERI_BOOT_URL:-}
+      - KERI_DEMO_ISSUER_AID=${KERI_DEMO_ISSUER_AID:-}
+      - KERI_DEMO_OOBIS=${KERI_DEMO_OOBIS:-}
+      - KERI_RESOLVE_TIMEOUT=${KERI_RESOLVE_TIMEOUT:-30s}
     depends_on:
       - postgres
     networks:

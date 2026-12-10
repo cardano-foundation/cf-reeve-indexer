@@ -111,7 +111,10 @@ class CardCredentialServiceSchemaGuardTest {
         when(exchanges.createExchangeMessage(any(), anyString(), any(), any(), anyString(), anyString(), any()))
                 .thenReturn(new ExchangeMessageResult(applyExn, List.of(), ""));
         when(ipex.agree(any())).thenReturn(new ExchangeMessageResult(applyExn, List.of(), "agree-atc"));
-        when(operations.wait(org.mockito.ArgumentMatchers.<Operation>any())).thenReturn(new CompletedExchangeOperation().name("op"));
+        when(operations.wait(org.mockito.ArgumentMatchers.<Operation>any()))
+                .thenReturn(new CompletedExchangeOperation().name("op"));
+        when(operations.wait(org.mockito.ArgumentMatchers.<Operation>any(), any(Operations.WaitOptions.class)))
+                .thenReturn(new CompletedExchangeOperation().name("op"));
 
         KeriProperties properties = new KeriProperties();
         properties.setNotificationPollInterval(Duration.ofMillis(10));

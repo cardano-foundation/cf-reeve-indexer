@@ -2,6 +2,7 @@ package org.cardanofoundation.reeve.indexer.config;
 
 import java.net.URI;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -22,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import id.veridian.signify.app.aiding.CreateIdentifierArgs;
 import id.veridian.signify.app.clienting.SignifyClient;
 import id.veridian.signify.app.coring.Coring;
+import id.veridian.signify.exception.OperationTimeoutException;
 import id.veridian.signify.generated.keria.model.AgentConfig;
 import id.veridian.signify.generated.keria.model.HabState;
 import id.veridian.signify.generated.keria.model.KeyStateRecord;
@@ -56,17 +58,39 @@ public class KeriConfig {
             client.connect();
         }
         log.info("SignifyClient connected");
-        for (String oobi : resolvableOobis()) {
-            var resolved = client.operations().wait(client.oobis().resolve(oobi, null));
-            // A failed resolve must not take the whole indexer down: KeriService.resolveOobis re-resolves
-            // the same set on demand, so log it and carry on (a thrown timeout still aborts, as before).
+        resolveStartupOobis(client, resolvableOobis(keriProperties), keriProperties.getResolveTimeout());
+        return client;
+    }
+
+    static void resolveStartupOobis(SignifyClient client, Set<String> oobis, Duration timeout) {
+        if (oobis.isEmpty()) {
+            log.info("No KERI OOBIs configured — skipping startup OOBI resolution");
+            return;
+        }
+        int unresolved = 0;
+        for (String oobi : oobis) {
+            log.info("Resolving KERI OOBI {} (at most {})", oobi, timeout);
             try {
-                KeriOperations.requireNotFailed(resolved, "OOBI resolve " + oobi);
-            } catch (RuntimeException e) {
-                log.warn("Startup OOBI resolve failed, will retry on demand: {}", e.getMessage());
+                KeriOperations.requireNotFailed(
+                        client.operations().wait(client.oobis().resolve(oobi, null),
+                                KeriOperations.boundedWait(timeout)),
+                        "OOBI resolve " + oobi);
+            } catch (OperationTimeoutException e) {
+                unresolved++;
+                log.warn("KERI OOBI {} did not resolve within {} — the issuer/registry behind it is "
+                        + "unreachable or the OOBI is stale. Continuing; credentials of that schema stay "
+                        + "unverifiable until it resolves on demand: {}", oobi, timeout, e.getMessage());
+            } catch (Exception e) {
+                unresolved++;
+                log.warn("Startup OOBI resolve {} failed, will retry on demand: {}", oobi, e.getMessage());
             }
         }
-        return client;
+        if (unresolved > 0) {
+            log.warn("Startup OOBI resolution incomplete: {}/{} unresolved — KERI credential verification "
+                    + "is degraded until KeriService re-resolves them", unresolved, oobis.size());
+        } else {
+            log.info("Startup OOBI resolution complete: {} resolved", oobis.size());
+        }
     }
 
     /**
@@ -122,12 +146,24 @@ public class KeriConfig {
         // KERIA agent, which a separate wallet-side KERIA deployment cannot necessarily deliver to:
         // in practice, a witness-less agent received no grants at all.
         AvailableWitnesses availableWitnesses = getAvailableWitnesses(client);
-        List<String> witnessIds = availableWitnesses.witnesses().stream()
-                .map(WitnessInfo::eid)
-                .toList();
+        // KERIA validates icp "b" witnesses against its own OOBI directory (aiding.py: fetchUrls
+        // -> "unknown witness" 400), so each witness OOBI must be resolved in KERIA first.
+        List<String> witnessIds = new ArrayList<>();
+        for (WitnessInfo witness : availableWitnesses.witnesses()) {
+            try {
+                KeriOperations.requireNotFailed(
+                        client.operations().wait(client.oobis().resolve(witness.oobi(), null),
+                                KeriOperations.boundedWait(Duration.ofSeconds(30))),
+                        "Witness OOBI resolve " + witness.oobi());
+                witnessIds.add(witness.eid());
+            } catch (Exception e) {
+                log.warn("Witness OOBI {} did not resolve ({}), omitting witness {} from the agent AID",
+                        witness.oobi(), e.getMessage(), witness.eid());
+            }
+        }
 
         CreateIdentifierArgs kArgs = CreateIdentifierArgs.builder().build();
-        kArgs.setToad(availableWitnesses.toad());
+        kArgs.setToad(Math.min(availableWitnesses.toad(), witnessIds.size()));
         kArgs.setWits(witnessIds);
 
         Optional<HabState> optionalIdentifier = client.identifiers().get(name);
@@ -249,17 +285,36 @@ public class KeriConfig {
      * Union of every configured credential schema's OOBIs plus the legacy (deprecated)
      * {@code keri.oobis} list, de-duplicated and order-preserving.
      */
-    private Set<String> resolvableOobis() {
+    static Set<String> resolvableOobis(KeriProperties keriProperties) {
         Set<String> oobis = new LinkedHashSet<>();
+        int blank = 0;
         if (keriProperties.getCredentialSchemas() != null) {
-            keriProperties.getCredentialSchemas().forEach(schema -> {
-                if (schema != null && schema.oobis() != null) {
-                    oobis.addAll(schema.oobis());
+            for (CredentialSchema schema : keriProperties.getCredentialSchemas()) {
+                if (schema == null || schema.oobis() == null) {
+                    continue;
                 }
-            });
+                for (String oobi : schema.oobis()) {
+                    if (oobi == null || oobi.isBlank()) {
+                        blank++;
+                    } else {
+                        oobis.add(oobi);
+                    }
+                }
+            }
         }
         if (keriProperties.getOobis() != null) {
-            oobis.addAll(keriProperties.getOobis());
+            for (String oobi : keriProperties.getOobis()) {
+                if (oobi == null || oobi.isBlank()) {
+                    blank++;
+                } else {
+                    oobis.add(oobi);
+                }
+            }
+        }
+        if (blank > 0) {
+            log.warn("Ignoring {} blank KERI OOBI entry — set KERI_VLEI_OOBIS / KERI_DEMO_OOBIS "
+                    + "(or the deprecated KERI_OOBIS) for that schema's credentials to be verifiable",
+                    blank);
         }
         return oobis;
     }
