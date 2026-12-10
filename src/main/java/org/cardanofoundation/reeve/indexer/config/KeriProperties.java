@@ -36,11 +36,10 @@ public class KeriProperties {
     private String identifierName = "reeve-attestation";
 
     /**
-     * @deprecated Use {@link #credentialSchemas}' {@code oobis} instead. Kept for one release
-     * for backward compatibility: still honored (unioned with every configured schema's
-     * {@code oobis}) when resolving OOBIs at startup in {@link KeriConfig}.
+     * OOBIs resolved at startup in addition to (unioned with) every configured schema's
+     * {@code oobis} in {@link KeriConfig}. Needed for AIDs that belong to no credential schema,
+     * e.g. the platform publisher whose label-170 identity events this indexer verifies.
      */
-    @Deprecated
     private List<String> oobis;
 
     /** Per-schema KERI credential trust registry entries. See {@link CredentialSchema}. */
