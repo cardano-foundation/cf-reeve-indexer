@@ -12,8 +12,8 @@ spring:
     schemas: ${DB_SCHEMA:indexer}
     locations: classpath:db/store/{vendor}
     out-of-order: true
-    cleanDisabled: ${FLYWAY_CLEAN_DISABLED:false}
-    cleanOnValidationError: ${FLYWAY_CLEAN_ON_ERROR:true}
+    cleanDisabled: ${SPRING_FLYWAY_CLEAN_DISABLED:false}
+    cleanOnValidationError: ${SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR:true}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres?currentSchema=indexer}
     username: ${DB_USER:postgres}
@@ -52,5 +52,5 @@ keri:
   enabled: false
   metadata-label: 170
   url: ${KERI_URL:http://127.0.0.1:1901}
-  bootUrl: ${KERI_BOOT_URL:http://127.0.0.1:1903}
+  boot-url: ${KERI_BOOT_URL:http://127.0.0.1:1903}
   oobis: ${KERI_OOBIS:http://keria:3902/oobi/EJO54wp79Apo4pOyAloOVQw9BQlVohycPWV0FaurG8Br/agent/EOS8r7jbPS1rYKR7duLMfuSwQsNUuUPmuFq4b-ORm9ih}

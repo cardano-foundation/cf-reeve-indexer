@@ -87,10 +87,10 @@ public class KeriService {
     }
 
     /**
-     * Union of every configured credential schema's OOBIs plus the legacy (deprecated)
-     * {@code keri.oobis} list, de-duplicated, order-preserving, and blank-filtered — env
-     * placeholders left unset (e.g. {@code ${KERI_VLEI_OOBIS:}}) resolve to blank entries that
-     * must never be handed to {@code client.oobis().resolve(...)}.
+     * Union of every configured credential schema's OOBIs plus the {@code keri.oobis} list,
+     * de-duplicated, order-preserving, and blank-filtered — env placeholders left unset (e.g.
+     * {@code ${KERI_CREDENTIAL_SCHEMAS_VLEI_OOBIS:}}) resolve to blank entries that must never be
+     * handed to {@code client.oobis().resolve(...)}.
      */
     private Set<String> resolvableOobis() {
         Set<String> oobis = new LinkedHashSet<>();
@@ -268,7 +268,7 @@ public class KeriService {
      *   <li>Schema gate: {@code entity.getSchemaSaid()} must resolve via
      *       {@link CredentialSchemaRegistry#forSaid(String)}. Unknown/unconfigured schema SAID is
      *       a hard reject — this is the core multi-schema gate.</li>
-     *   <li>Resolve OOBIs (union of every configured schema's OOBIs + legacy {@code keri.oobis}).</li>
+     *   <li>Resolve OOBIs (union of every configured schema's OOBIs + {@code keri.oobis}).</li>
      *   <li>Parse the CESR chain and verify every {@code vcp} (registry inception) event
      *       structurally via {@code registries().verify()}, as before.</li>
      *   <li>Locate the leaf ACDC — the credential in the chain issued to the presenting AID

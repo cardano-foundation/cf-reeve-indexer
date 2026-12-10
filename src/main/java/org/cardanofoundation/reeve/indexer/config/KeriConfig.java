@@ -246,8 +246,8 @@ public class KeriConfig {
     }
 
     /**
-     * Union of every configured credential schema's OOBIs plus the legacy (deprecated)
-     * {@code keri.oobis} list, de-duplicated and order-preserving.
+     * Union of every configured credential schema's OOBIs plus the {@code keri.oobis} list,
+     * de-duplicated and order-preserving.
      */
     private Set<String> resolvableOobis() {
         Set<String> oobis = new LinkedHashSet<>();
