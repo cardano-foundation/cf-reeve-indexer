@@ -17,8 +17,9 @@ import { ViewPublicTransactions } from 'modules/public-transactions/view/ViewPub
 import { ProtectedRoute } from 'routes/ProtectedRoute.tsx'
 
 // NOTE: the documents module (documents, document detail and card issuance) was released by mistake.
-// It is hidden from the UI until it is ready; the code and backend stay in place. Set to true to enable it again.
-export const IS_DOCUMENTS_ENABLED = false
+// It is hidden from the UI until it is ready; the code and backend stay in place.
+// Set VITE_IS_DOCUMENTS_ENABLED=true to enable it again.
+export const IS_DOCUMENTS_ENABLED = import.meta.env.VITE_IS_DOCUMENTS_ENABLED === 'true'
 
 export const ROUTES = {
   ROOT: '/',
