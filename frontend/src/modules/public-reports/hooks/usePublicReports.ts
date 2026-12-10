@@ -44,6 +44,8 @@ export const usePublicReports = () => {
     setPreviousPaginationResetState(paginationResetState)
 
     if (hasLayoutChanged || isTablet) pagination.handlePagination(PAGINATION_CONFIG.PAGE, PAGINATION_CONFIG.ROWS_PER_PAGE)
+
+    if (hasLayoutChanged && isTablet && (sorting.sortBy !== 'period' || !sorting.sortOrder)) sorting.handleSorting('period', 'desc')
   }
 
   const data = usePublicReportsQueries({

@@ -1,13 +1,16 @@
 import { Form } from 'formik'
 
-import { FieldCombobox, FieldDateCombobox, FieldNumeric } from 'features/forms'
+import { FieldCombobox, FieldDateCombobox, FieldNumeric, FieldText } from 'features/forms'
 import { Grid, Divider, Typography } from 'features/mui/base'
+import { useMediaQueries } from 'hooks'
 import { useTranslations } from 'libs/translations/hooks/useTranslations'
+import { SearchIconStyled } from 'modules/public-events/components/SearchToolbar/SearchToolbar.styles'
 
 import { useSearchFilters } from './SearchFilters.hooks'
 
 export const SearchFilters = () => {
   const { t } = useTranslations()
+  const { isTablet } = useMediaQueries()
 
   const { values, dateFromMaxDate, dateFromMinDate, dateToMaxDate, dateToMinDate, options } = useSearchFilters()
 
@@ -18,6 +21,16 @@ export const SearchFilters = () => {
       <Grid container flexDirection="column" size="grow" spacing={4} width="100%">
         <Grid container size="grow" columnSpacing={2} rowSpacing={3}>
           <Typography variant="h3">{t({ id: 'eventDetails' })}</Typography>
+          {isTablet && (
+            <Grid size={12}>
+              <FieldText
+                name="search"
+                slotProps={{ input: { startAdornment: <SearchIconStyled /> }, htmlInput: { 'aria-label': t({ id: 'search' }) } }}
+                placeholder={t({ id: 'publicEventsSearchPlaceholder' })}
+                type="text"
+              />
+            </Grid>
+          )}
           <Grid size={12}>
             <FieldCombobox label={t({ id: 'project' })} name="project" options={projectOptions} loading={isOptionsLoading} multiple />
           </Grid>

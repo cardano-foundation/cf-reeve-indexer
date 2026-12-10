@@ -3,18 +3,11 @@ import Typography from '@mui/material/Typography'
 import { styled } from 'styled-components'
 
 import { Modal } from 'features/common'
-import { ButtonIcon } from 'libs/ui-kit/components/ButtonIcon/ButtonIcon.component.tsx'
 import { colors } from 'libs/ui-kit/theme/colors.ts'
 
 export const ModalContentStyled = styled(Modal.Content)`
   &&& {
     padding-top: 0;
-  }
-`
-
-export const ActionButtonStyled = styled(ButtonIcon)`
-  &&& {
-    padding: ${({ theme }) => theme.spacing(0.5)};
   }
 `
 

@@ -6,9 +6,9 @@ import { LegalDisclosureModal } from 'libs/ui-kit/components/LegalDisclosureModa
 export const LegalDisclosureButton = () => {
   const { t } = useTranslations()
   const { handleModalOpen, handleModalClose, isOpen } = useModal()
-  const { isMobile } = useMediaQueries()
+  const { isTablet } = useMediaQueries()
 
-  if (!isMobile) return null
+  if (!isTablet) return null
 
   return (
     <>

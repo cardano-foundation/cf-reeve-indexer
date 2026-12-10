@@ -15,12 +15,13 @@ import { getLegalName, useGLEIFVerification } from 'libs/hooks/useGLEIFVerificat
 import { useSelectedOrganisationName } from 'libs/layout-kit/layout-public/hooks/useSelectedOrganisationName.ts'
 import { useTranslations } from 'libs/translations/hooks/useTranslations'
 import { ButtonSecondary } from 'libs/ui-kit/components/ButtonSecondary/ButtonSecondary.component.tsx'
+import { DetailRow } from 'libs/ui-kit/components/DetailRow/DetailRow.component.tsx'
+import { EXPLORER_TX_URL } from 'libs/ui-kit/components/LinkExplorer/LinkExplorer.consts.ts'
+import { ModalFullScreenActionsStyled, ModalFullScreenContentStyled } from 'libs/ui-kit/components/ModalFullScreen/ModalFullScreen.styles.tsx'
 import { Snackbar, SnackbarType } from 'libs/ui-kit/components/Snackbar/Snackbar.component.tsx'
 import { Tooltip } from 'libs/ui-kit/components/Tooltip/Tooltip.component.tsx'
 import { formatNumber } from 'libs/utils/format'
-import { EXPLORER_TX_URL } from 'modules/public-events-auditor/utils/explorer.ts'
 import { ChipAccountingRegime } from 'modules/public-reports/components/ChipAccountingRegime/ChipAccountingRegime.component.tsx'
-import { DetailRow } from 'modules/public-reports/components/DetailRow/DetailRow.component.tsx'
 import { ModalAttestation } from 'modules/public-reports/components/ModalAttestation/ModalAttestation.component.tsx'
 import type { AttestationKind } from 'modules/public-reports/components/ModalAttestation/ModalAttestation.types'
 import { ReportAttestations } from 'modules/public-reports/components/ReportAttestations/ReportAttestations.component.tsx'
@@ -30,7 +31,7 @@ import { getReportPeriod } from 'modules/public-reports/utils/payload'
 
 import { useModalReportCopyLink, useModalReportDownload } from './modal-report.hooks'
 import { getLegacyReportConfig } from './modal-report.legacy-configs'
-import { ActionsStyled, ContentStyled, ModalContentStyled } from './modal-report.styles'
+import { ContentStyled } from './modal-report.styles'
 import type { ModalReportProps, ReportDetailRow, ReportDetailsProps } from './modal-report.types'
 import { computeNestedSum } from './modal-report.utils'
 
@@ -77,7 +78,7 @@ export const ModalReport = ({ report, onClose, isOpen }: ModalReportProps) => {
       <Modal.Header id="modal-report-title" backButtonLabel={isMobile ? t({ id: 'back' }) : undefined} hasCloseButton={!isMobile}>
         {safeT('reportDialogPreviewTitle', {}, 'Preview Report')}
       </Modal.Header>
-      <ModalContentStyled>
+      <ModalFullScreenContentStyled>
         <ContentStyled container direction="column" spacing={2}>
           <Box alignItems="flex-start" display="flex" gap={3} justifyContent="space-between" width="100%">
             <Typography id="modal-report-title" color="textPrimary" component="h5" variant="h3">
@@ -91,8 +92,8 @@ export const ModalReport = ({ report, onClose, isOpen }: ModalReportProps) => {
           <Divider flexItem />
           <NestedGrid data={data} depth={0} safeT={safeT} reportHash={txHash} reportType={subType} />
         </ContentStyled>
-      </ModalContentStyled>
-      <ActionsStyled>
+      </ModalFullScreenContentStyled>
+      <ModalFullScreenActionsStyled>
         <ButtonSecondary
           startIcon={copyState === 'copied' ? <TickCircle size={20} variant="Outline" /> : <Copy size={20} variant="Outline" />}
           onClick={() => void handleCopyLink()}
@@ -102,7 +103,7 @@ export const ModalReport = ({ report, onClose, isOpen }: ModalReportProps) => {
         <ButtonSecondary aria-disabled={isDownloadPending} startIcon={<DocumentDownload size={20} variant="Outline" />} onClick={isDownloadPending ? undefined : handleDownload}>
           {t({ id: 'reportDownloadCsv' })}
         </ButtonSecondary>
-      </ActionsStyled>
+      </ModalFullScreenActionsStyled>
       <Snackbar open={isSnackbarVisible} message={t({ id: 'publicTransactionsExportError' })} type={SnackbarType.ERROR} onClose={handleSnackbarClose} />
       {selectedAttestationKind && <ModalAttestation report={report} kind={selectedAttestationKind} onClose={() => setSelectedAttestationKind(null)} />}
     </Modal>

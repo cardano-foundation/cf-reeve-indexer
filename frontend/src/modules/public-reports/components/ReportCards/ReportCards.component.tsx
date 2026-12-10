@@ -3,11 +3,12 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { Box2, FilterRemove } from 'iconsax-react'
-import { useEffect, useRef } from 'react'
 
 import { useSelectedOrganisationName } from 'libs/layout-kit/layout-public/hooks/useSelectedOrganisationName.ts'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
 import { ButtonSecondary } from 'libs/ui-kit/components/ButtonSecondary/ButtonSecondary.component.tsx'
+import { useCardListLoadMore } from 'libs/ui-kit/components/CardList/CardList.hooks.ts'
+import { CardActionStyled, CardListStyled, CardStyled } from 'libs/ui-kit/components/CardList/CardList.styles.tsx'
 import { EmptyStateTable } from 'libs/ui-kit/components/EmptyStateTable/EmptyStateTable.component.tsx'
 import { LoaderCentered } from 'libs/ui-kit/components/LoaderCentered/LoaderCentered.component.tsx'
 import { ChipAccountingRegime } from 'modules/public-reports/components/ChipAccountingRegime/ChipAccountingRegime.component.tsx'
@@ -15,7 +16,7 @@ import { ReportAttestations } from 'modules/public-reports/components/ReportAtte
 import { formatCurrency } from 'modules/public-reports/utils/format.ts'
 import { getReportPeriod } from 'modules/public-reports/utils/payload.ts'
 
-import { ReportCardActionStyled, ReportCardAttestationsStyled, ReportCardListStyled, ReportCardStyled } from './ReportCards.styles'
+import { ReportCardAttestationsStyled } from './ReportCards.styles'
 import type { ReportCardsProps } from './ReportCards.types'
 
 export const ReportCards = ({ data, hasFiltersSelected, isFetching, isAttestationsLoading, onViewOpen, onAttestationSelect, onLoadMore }: ReportCardsProps) => {
@@ -24,30 +25,10 @@ export const ReportCards = ({ data, hasFiltersSelected, isFetching, isAttestatio
 
   const theme = useTheme()
 
-  const listRef = useRef<HTMLUListElement>(null)
-  const loadMoreRef = useRef<HTMLButtonElement>(null)
-  const focusIndexRef = useRef<number | null>(null)
-
   const reports = data?.reports ?? []
   const total = data?.total ?? 0
 
-  useEffect(() => {
-    if (isFetching || focusIndexRef.current === null) return
-
-    const focusIndex = focusIndexRef.current
-    focusIndexRef.current = null
-
-    const isFocusOnLoadMore = document.activeElement === loadMoreRef.current || document.activeElement === document.body
-
-    if (!isFocusOnLoadMore || reports.length <= focusIndex) return
-
-    listRef.current?.querySelectorAll<HTMLElement>('.MuiCardActionArea-root')[focusIndex]?.focus()
-  }, [isFetching, reports.length])
-
-  const handleLoadMore = () => {
-    focusIndexRef.current = reports.length
-    onLoadMore()
-  }
+  const { listRef, loadMoreRef, handleLoadMore } = useCardListLoadMore(reports.length, isFetching, onLoadMore)
 
   if (isFetching && !reports.length) {
     return (
@@ -79,22 +60,22 @@ export const ReportCards = ({ data, hasFiltersSelected, isFetching, isAttestatio
 
   return (
     <Box display="flex" flexDirection="column" gap={2}>
-      <ReportCardListStyled ref={listRef} aria-busy={isFetching} component="ul">
+      <CardListStyled ref={listRef} aria-busy={isFetching} component="ul">
         {reports.map((report) => {
           const reportName = t({ id: report.subType })
           const reportPeriod = getReportPeriod(report.intervalType, report.period, report.year)
 
           return (
-            <ReportCardStyled
+            <CardStyled
               key={`${report.organisationId}-${report.subType}-${report.intervalType}-${report.year}-${report.period}-${report.ver}-${report.txHash}`}
               component="li"
             >
               <Box alignItems="center" display="flex" gap={2} justifyContent="space-between">
-                <ReportCardActionStyled aria-haspopup="dialog" aria-label={`${reportName}, ${reportPeriod}`} onClick={() => onViewOpen(report)}>
+                <CardActionStyled aria-haspopup="dialog" aria-label={`${reportName}, ${reportPeriod}`} onClick={() => onViewOpen(report)}>
                   <Typography component="span" variant="subtitle2">
                     {reportName}
                   </Typography>
-                </ReportCardActionStyled>
+                </CardActionStyled>
                 <Box alignItems="center" display="flex" flex="none" height={0}>
                   <ChipAccountingRegime accountingRegime={report.accountingRegime} />
                 </Box>
@@ -118,10 +99,10 @@ export const ReportCards = ({ data, hasFiltersSelected, isFetching, isAttestatio
               <ReportCardAttestationsStyled>
                 <ReportAttestations report={report} isLoading={isAttestationsLoading} onSelect={(kind) => onAttestationSelect(report, kind)} />
               </ReportCardAttestationsStyled>
-            </ReportCardStyled>
+            </CardStyled>
           )
         })}
-      </ReportCardListStyled>
+      </CardListStyled>
       <Box alignItems="center" display="flex" flexDirection="column" gap={1}>
         <Typography color="text.secondary" role="status" variant="body2">
           {t({ id: 'reportsLoadedCount' }, { count: reports.length, total })}

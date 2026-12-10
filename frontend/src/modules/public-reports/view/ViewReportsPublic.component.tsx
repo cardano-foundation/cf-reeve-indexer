@@ -69,7 +69,7 @@ export const ViewReportsPublic = () => {
           />
         ) : (
           <Box display="flex" flexDirection="column" gap={1}>
-            <LegalDisclosureAttribution />
+            {!isTablet && <LegalDisclosureAttribution />}
             <Box display="flex" flexDirection="column">
               <FormikProvider value={quickFilters}>
                 <TableReportsPublic

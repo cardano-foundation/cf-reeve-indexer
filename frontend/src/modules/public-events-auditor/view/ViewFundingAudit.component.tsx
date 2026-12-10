@@ -1,26 +1,34 @@
 import { useTheme } from '@mui/material'
 import Box from '@mui/material/Box'
+import Grid from '@mui/material/Grid'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import { Dayjs } from 'dayjs'
-import { FormikProvider } from 'formik'
+import { Form, FormikProvider } from 'formik'
 import { FilterRemove } from 'iconsax-react'
 import { ReactNode, useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { publicProjectsIllustration } from 'assets/images'
-import { useDebounce } from 'hooks'
+import { ButtonPrimary } from 'features/common'
+import { useMediaQueries } from 'hooks'
+import type { ProjectAuditView } from 'libs/api-connectors/backend-connector-reeve/api/events/publicEventsApi.types.ts'
 import { LegalDisclosureAttribution } from 'libs/layout-kit/layout-public/components/LegalDisclosureAttribution/LegalDisclosureAttribution.component.tsx'
 import { useLayoutPublicContext } from 'libs/layout-kit/layout-public/hooks/useLayoutPublicContext.ts'
 import { useSelectedOrganisationName } from 'libs/layout-kit/layout-public/hooks/useSelectedOrganisationName.ts'
 import { LayoutPublic } from 'libs/layout-kit/layout-public/LayoutPublic.component.tsx'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
+import { ButtonSecondary } from 'libs/ui-kit/components/ButtonSecondary/ButtonSecondary.component.tsx'
 import { Chip } from 'libs/ui-kit/components/Chip/Chip.component.tsx'
 import { EmptyStatePage } from 'libs/ui-kit/components/EmptyStatePage/EmptyStatePage.component'
 import { LegalDisclosureButton } from 'libs/ui-kit/components/LegalDisclosureButton/LegalDisclosureButton.component.tsx'
 import { LoaderCentered } from 'libs/ui-kit/components/LoaderCentered/LoaderCentered.component.tsx'
 import { AuditFilterBar } from 'modules/public-events-auditor/components/AuditFilterBar/AuditFilterBar.component.tsx'
+import { AuditToolbar } from 'modules/public-events-auditor/components/AuditToolbar/AuditToolbar.component.tsx'
+import { ModalProject } from 'modules/public-events-auditor/components/ModalProject/ModalProject.component.tsx'
+import { useModalProjectView } from 'modules/public-events-auditor/components/ModalProject/ModalProject.hooks.ts'
 import { ProjectBreakdownProjects } from 'modules/public-events-auditor/components/ProjectBreakdownProjects/ProjectBreakdownProjects.component.tsx'
+import { ProjectList } from 'modules/public-events-auditor/components/ProjectList/ProjectList.component.tsx'
 import { useFundingAudit } from 'modules/public-events-auditor/hooks/useFundingAudit.ts'
 import { useFundingAuditFilters } from 'modules/public-events-auditor/hooks/useFundingAuditFilters.ts'
 import { formatAuditDate } from 'modules/public-events-auditor/utils/format.ts'
@@ -73,11 +81,20 @@ export const ViewFundingAudit = () => {
   const navigate = useNavigate()
   const { organisationId: orgIdFromPath } = useParams<{ organisationId: string }>()
   const [searchParams] = useSearchParams()
-  const { organisations, selectedOrganisation, setSelectedOrganisation } = useLayoutPublicContext()
+  const { organisations, selectedOrganisation, setSelectedOrganisation, isDrawerOpen, handleDrawerClose } = useLayoutPublicContext()
+  const { isTablet } = useMediaQueries()
 
-  const { dateFilters } = useFundingAuditFilters()
-  const { dateFrom, dateTo } = dateFilters.values
+  const { combinedFilters, filters, quickFilters, handleClearFilters, hasFiltersSelected, isApplyDisabled, isClearDisabled } = useFundingAuditFilters()
   const [selectedProjectKeys, setSelectedProjectKeys] = useState<string[]>([])
+  const { project: selectedProject, projectViewKey, handleProjectViewClose, handleProjectViewOpen, isProjectViewOpen } = useModalProjectView()
+
+  useEffect(() => {
+    if (!isTablet && isDrawerOpen) handleDrawerClose()
+  }, [isTablet, isDrawerOpen, handleDrawerClose])
+
+  useEffect(() => {
+    if (!isTablet && isProjectViewOpen) handleProjectViewClose()
+  }, [isTablet, isProjectViewOpen, handleProjectViewClose])
 
   useEffect(() => {
     const orgId = orgIdFromPath || searchParams.get('organisation_id')
@@ -89,21 +106,26 @@ export const ViewFundingAudit = () => {
     }
   }, [orgIdFromPath, searchParams, organisations, setSelectedOrganisation])
 
+  useEffect(() => {
+    handleClearFilters()
+    setSelectedProjectKeys([])
+  }, [selectedOrganisation])
+
   const effectiveOrganisation = selectedOrganisation || orgIdFromPath || ''
   const organisationName = useSelectedOrganisationName()
 
-  const toApiDate = (value: Dayjs | null, hasError: boolean) => (value?.isValid() && !hasError ? value.format('YYYY-MM-DD') : undefined)
+  const toApiDate = (value: Dayjs | null) => (value?.isValid() ? value.format('YYYY-MM-DD') : undefined)
 
-  const apiDateFrom = useDebounce(toApiDate(dateFrom, Boolean(dateFilters.errors.dateFrom)))
-  const apiDateTo = useDebounce(toApiDate(dateTo, Boolean(dateFilters.errors.dateTo)))
+  const apiDateFrom = toApiDate(combinedFilters.dateFrom)
+  const apiDateTo = toApiDate(combinedFilters.dateTo)
 
-  const { audit, isFetching, hasOrganisation } = useFundingAudit(effectiveOrganisation, apiDateFrom ?? undefined, apiDateTo ?? undefined)
-
-  const clearFilters = () => dateFilters.resetForm()
+  const { audit, isFetching, hasOrganisation } = useFundingAudit(effectiveOrganisation, apiDateFrom, apiDateTo)
 
   const isEmptyResult = Boolean(audit && audit.fundingCount === 0 && audit.spendingCount === 0 && audit.refundCount === 0)
-  const hasActiveDateFilter = Boolean(dateFrom || dateTo)
-  const showFilters = hasOrganisation && audit && (!isEmptyResult || hasActiveDateFilter)
+  const showFilters = hasOrganisation && audit && (!isEmptyResult || hasFiltersSelected)
+
+  const handleViewEvents = (project: ProjectAuditView) => navigate(`${getOrgPath('projects/events', effectiveOrganisation)}?projectId=${project.projectId}`)
+  const handleViewAllEvents = () => navigate(getOrgPath('projects/events', effectiveOrganisation))
 
   const renderBody = () => {
     if (!hasOrganisation) {
@@ -125,7 +147,7 @@ export const ViewFundingAudit = () => {
     }
 
     if (!audit || isEmptyResult) {
-      return hasActiveDateFilter ? (
+      return hasFiltersSelected ? (
         <EmptyStatePage
           asset={<FilterRemove color={theme.palette.action.disabled} size={56} variant="Outline" />}
           hint={t({ id: 'noResultsHint' })}
@@ -141,6 +163,19 @@ export const ViewFundingAudit = () => {
     }
 
     const projects = audit.projects
+
+    if (isTablet) {
+      return (
+        <ProjectList
+          key={`${effectiveOrganisation}-${apiDateFrom}-${apiDateTo}`}
+          projects={projects}
+          isFetching={isFetching}
+          onOpen={handleProjectViewOpen}
+          onViewEvents={handleViewEvents}
+        />
+      )
+    }
+
     const keyedProjects = projects.map((project, index) => ({ project, key: projectKey(project, index) }))
     const activeKeys = selectedProjectKeys.filter((key) => keyedProjects.some((entry) => entry.key === key))
     const visibleProjects = activeKeys.length === 0 ? projects : keyedProjects.filter((entry) => activeKeys.includes(entry.key)).map((entry) => entry.project)
@@ -156,13 +191,7 @@ export const ViewFundingAudit = () => {
           )
         }
         action={
-          <Link
-            component="button"
-            type="button"
-            underline="hover"
-            onClick={() => navigate(getOrgPath('projects/events', effectiveOrganisation))}
-            sx={{ color: '#408AD8', fontWeight: 600 }}
-          >
+          <Link component="button" type="button" underline="hover" onClick={handleViewAllEvents} sx={{ color: '#408AD8', fontWeight: 600 }}>
             {t({ id: 'auditViewAllEvents' })}
           </Link>
         }
@@ -183,12 +212,15 @@ export const ViewFundingAudit = () => {
         </Box>
         <LegalDisclosureButton />
       </LayoutPublic.Header>
-      <LayoutPublic.Main flexDirection="column" gap={2}>
-        {showFilters && <LegalDisclosureAttribution />}
-        {showFilters && (
+      <LayoutPublic.Main flexDirection="column" gap={isTablet ? 0 : 2}>
+        {showFilters && !isTablet && <LegalDisclosureAttribution />}
+        {showFilters && isTablet && (
+          <AuditToolbar hasFiltersSelected={hasFiltersSelected} lastEventDate={audit?.lastEventDate} onViewAllEvents={handleViewAllEvents} />
+        )}
+        {showFilters && !isTablet && (
           <Box display="flex" alignItems="flex-start" flexWrap="wrap-reverse" gap={1.5}>
-            <FormikProvider value={dateFilters}>
-              <AuditFilterBar onClear={clearFilters} />
+            <FormikProvider value={quickFilters}>
+              <AuditFilterBar onClear={handleClearFilters} />
             </FormikProvider>
             {audit?.lastEventDate && (
               <Box
@@ -209,6 +241,39 @@ export const ViewFundingAudit = () => {
         )}
         {renderBody()}
       </LayoutPublic.Main>
+      <LayoutPublic.Drawer open={isDrawerOpen}>
+        <LayoutPublic.Drawer.Header title={t({ id: 'filters' })} onClose={handleDrawerClose} />
+        <LayoutPublic.Drawer.Content>
+          <FormikProvider value={filters}>
+            <Form id="public-projects-filters" noValidate>
+              <AuditFilterBar />
+            </Form>
+          </FormikProvider>
+        </LayoutPublic.Drawer.Content>
+        <LayoutPublic.Drawer.Footer>
+          <Grid container size="grow" spacing={2}>
+            <Grid size="grow">
+              <ButtonSecondary type="button" onClick={handleClearFilters} disabled={isClearDisabled} fullWidth>
+                {t({ id: 'clearAll' })}
+              </ButtonSecondary>
+            </Grid>
+            <Grid size="grow">
+              <ButtonPrimary form="public-projects-filters" type="submit" disabled={isApplyDisabled} fullWidth>
+                {t({ id: 'applyFilters' })}
+              </ButtonPrimary>
+            </Grid>
+          </Grid>
+        </LayoutPublic.Drawer.Footer>
+      </LayoutPublic.Drawer>
+      {selectedProject && (
+        <ModalProject
+          key={projectViewKey}
+          project={selectedProject}
+          isOpen={isProjectViewOpen}
+          onClose={handleProjectViewClose}
+          onViewEvents={() => handleViewEvents(selectedProject)}
+        />
+      )}
     </>
   )
 }

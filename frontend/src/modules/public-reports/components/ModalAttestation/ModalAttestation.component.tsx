@@ -1,84 +1,22 @@
 import Box from '@mui/material/Box'
 import Divider from '@mui/material/Divider'
-import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { CloseCircle, Copy, ExportSquare, TickCircle } from 'iconsax-react'
-import { useEffect, useState } from 'react'
+import { CloseCircle, TickCircle } from 'iconsax-react'
 
 import { Modal } from 'features/common'
 import { getLegalName, useGLEIFVerification } from 'libs/hooks/useGLEIFVerification'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
-import { Tooltip } from 'libs/ui-kit/components/Tooltip/Tooltip.component.tsx'
+import { ButtonCopy } from 'libs/ui-kit/components/ButtonCopy/ButtonCopy.component.tsx'
+import { DetailRow } from 'libs/ui-kit/components/DetailRow/DetailRow.component.tsx'
+import { LinkExplorer } from 'libs/ui-kit/components/LinkExplorer/LinkExplorer.component.tsx'
 import { colors } from 'libs/ui-kit/theme/colors.ts'
-import { EXPLORER_TX_URL } from 'modules/public-events-auditor/utils/explorer.ts'
-import { DetailRow } from 'modules/public-reports/components/DetailRow/DetailRow.component.tsx'
 import { useAttestationKinds } from 'modules/public-reports/hooks/useAttestationKinds.ts'
 import { getReportPeriod } from 'modules/public-reports/utils/payload.ts'
 
-import { ATTESTATION_CONFIG, COPY_RESET_DELAY } from './ModalAttestation.consts'
-import { ActionButtonStyled, KindIconStyled, ModalContentStyled, MonoValueStyled } from './ModalAttestation.styles'
-import type { AttestationCopyButtonProps, AttestationDetailsProps, AttestationExplorerLinkProps, CopyState, ModalAttestationProps } from './ModalAttestation.types'
-
-const AttestationCopyButton = ({ label, value }: AttestationCopyButtonProps) => {
-  const { t } = useTranslations()
-  const [copyState, setCopyState] = useState<CopyState>('idle')
-
-  useEffect(() => {
-    if (copyState === 'idle') return
-
-    const timeoutId = window.setTimeout(() => setCopyState('idle'), COPY_RESET_DELAY)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [copyState])
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopyState('copied')
-    } catch {
-      setCopyState('failed')
-    }
-  }
-
-  const copyLabel = t({ id: 'copyValue' }, { label })
-  const tooltipTitle = copyState === 'copied' ? t({ id: 'copied' }) : copyState === 'failed' ? t({ id: 'copyFailed' }) : copyLabel
-
-  return (
-    <Tooltip title={tooltipTitle} disableTouchListener>
-      <ActionButtonStyled aria-label={tooltipTitle} onClick={() => void handleCopy()}>
-        {copyState === 'copied' ? (
-          <TickCircle size={20} variant="Outline" />
-        ) : copyState === 'failed' ? (
-          <CloseCircle size={20} variant="Outline" />
-        ) : (
-          <Copy size={20} variant="Outline" />
-        )}
-      </ActionButtonStyled>
-    </Tooltip>
-  )
-}
-
-const AttestationExplorerLink = ({ value }: AttestationExplorerLinkProps) => {
-  const { t } = useTranslations()
-
-  return (
-    <Tooltip title={t({ id: 'openInExplorer' })} disableTouchListener>
-      <Link
-        aria-label={t({ id: 'openInExplorer' })}
-        borderRadius="50%"
-        color="inherit"
-        display="flex"
-        href={`${EXPLORER_TX_URL}${encodeURIComponent(value)}`}
-        p={0.5}
-        rel="noreferrer"
-        target="_blank"
-      >
-        <ExportSquare size={20} variant="Outline" />
-      </Link>
-    </Tooltip>
-  )
-}
+import { ATTESTATION_CONFIG } from './ModalAttestation.consts'
+import { KindIconStyled, ModalContentStyled, MonoValueStyled } from './ModalAttestation.styles'
+import type { AttestationDetailsProps, ModalAttestationProps } from './ModalAttestation.types'
 
 const AttestationDetails = ({ identity }: AttestationDetailsProps) => {
   const { t } = useTranslations()
@@ -116,7 +54,7 @@ const AttestationDetails = ({ identity }: AttestationDetailsProps) => {
         </DetailRow>
       )}
       {identity.lei && (
-        <DetailRow label={t({ id: 'leiCode' })} actions={<AttestationCopyButton label={t({ id: 'leiCode' })} value={identity.lei} />}>
+        <DetailRow label={t({ id: 'leiCode' })} actions={<ButtonCopy label={t({ id: 'leiCode' })} value={identity.lei} />}>
           <MonoValueStyled variant="body2">{identity.lei}</MonoValueStyled>
           <Typography color="text.secondary" variant="body2">
             {t({ id: 'leiCodeDescription' })}
@@ -128,8 +66,8 @@ const AttestationDetails = ({ identity }: AttestationDetailsProps) => {
           label={t({ id: 'attestationTxHash' })}
           actions={
             <>
-              <AttestationCopyButton label={t({ id: 'attestationTxHash' })} value={identity.txHash} />
-              <AttestationExplorerLink value={identity.txHash} />
+              <ButtonCopy label={t({ id: 'attestationTxHash' })} value={identity.txHash} />
+              <LinkExplorer value={identity.txHash} />
             </>
           }
         >
@@ -141,8 +79,8 @@ const AttestationDetails = ({ identity }: AttestationDetailsProps) => {
           label={t({ id: 'credentialTxHash' })}
           actions={
             <>
-              <AttestationCopyButton label={t({ id: 'credentialTxHash' })} value={identity.credentialTxHash} />
-              <AttestationExplorerLink value={identity.credentialTxHash} />
+              <ButtonCopy label={t({ id: 'credentialTxHash' })} value={identity.credentialTxHash} />
+              <LinkExplorer value={identity.credentialTxHash} />
             </>
           }
         >

@@ -1,5 +1,6 @@
 import { useFormik, useFormikContext } from 'formik'
 import { noop } from 'lodash'
+import { useMemo } from 'react'
 
 import { useTableToolbarContext } from 'features/common'
 import { useDatesRange } from 'hooks'
@@ -13,8 +14,13 @@ import { SearchQuickFiltersValues } from './SearchToolbar.types'
 export const useSearchQuickFiltersForm = (lockedProjectId?: string | null) => {
   const validationSchema = useFormDateRangeFilterValidation()
 
+  const initialValues = useMemo(
+    () => ({ ...DEFAULT_SEARCH_QUICK_FILTERS_VALUES, project: lockedProjectId ? [lockedProjectId] : DEFAULT_SEARCH_QUICK_FILTERS_VALUES.project }),
+    [lockedProjectId]
+  )
+
   const quickFilters = useFormik({
-    initialValues: { ...DEFAULT_SEARCH_QUICK_FILTERS_VALUES, project: lockedProjectId ? [lockedProjectId] : DEFAULT_SEARCH_QUICK_FILTERS_VALUES.project },
+    initialValues,
     validationSchema,
     onSubmit: noop,
     enableReinitialize: true,
@@ -43,11 +49,12 @@ export const useSearchQuickFilters = () => {
 export const useSearchToolbar = () => {
   const { type, handleDrawerOpen, isDrawerOpen } = useLayoutPublicContext()
 
-  const { filters, options } = usePublicEventsContext()
+  const { filters, options, sorting } = usePublicEventsContext()
 
   return {
     drawer: { type, onDrawerOpen: handleDrawerOpen, isDrawerOpen },
     filters,
-    options
+    options,
+    sorting
   }
 }

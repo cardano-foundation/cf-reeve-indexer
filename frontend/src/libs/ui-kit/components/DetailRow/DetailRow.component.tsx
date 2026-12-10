@@ -12,7 +12,7 @@ export const DetailRow = ({ label, children, actions }: DetailRowProps) => (
       {children}
     </Box>
     {actions && (
-      <Box display="flex" flexShrink={0}>
+      <Box display="flex" flexShrink={0} sx={{ '@media (pointer: coarse)': { gap: 2 } }}>
         {actions}
       </Box>
     )}
