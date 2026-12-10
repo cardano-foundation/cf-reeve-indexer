@@ -16,8 +16,9 @@ export const useLayoutDrawer = () => {
   const isDrawerOpen = type === DRAWER_TYPES.FILTERS
 
   const handleCloseDrawer = useCallback(() => {
-    isMobile ? setDialogType(null) : setDrawerType(null)
-  }, [isMobile])
+    setDialogType(null)
+    setDrawerType(null)
+  }, [])
 
   const handleOpenDrawer = useCallback(
     (value: DrawerType) => {

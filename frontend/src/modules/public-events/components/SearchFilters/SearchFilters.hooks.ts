@@ -1,8 +1,8 @@
 import { useFormik, useFormikContext } from 'formik'
-import { noop } from 'lodash'
+import { useMemo } from 'react'
 
 import { type AutocompleteOption } from 'features/mui/base'
-import { useDatesRange } from 'hooks'
+import { useDatesRange, useMediaQueries } from 'hooks'
 import { EventProjectEntity, GetEventTypesResponse200 } from 'libs/api-connectors/backend-connector-reeve/api/events/publicEventsApi.types'
 import { useFormDateRangeFilterValidation } from 'libs/form-kit/validations/useFormDateRangeFilterValidation.ts'
 import { useLayoutPublicContext } from 'libs/layout-kit/layout-public/hooks/useLayoutPublicContext'
@@ -48,11 +48,20 @@ export const useSearchFiltersOptions = () => {
 
 export const useSearchDrawerFiltersForm = (lockedProjectId?: string | null) => {
   const validationSchema = useFormDateRangeFilterValidation()
+  const { handleDrawerClose } = useLayoutPublicContext()
+  const { isTablet } = useMediaQueries()
+
+  const initialValues = useMemo(
+    () => ({ ...DEFAULT_SEARCH_FILTERS_VALUES, project: lockedProjectId ? [lockedProjectId] : DEFAULT_SEARCH_FILTERS_VALUES.project }),
+    [lockedProjectId]
+  )
 
   const filters = useFormik({
-    initialValues: { ...DEFAULT_SEARCH_FILTERS_VALUES, project: lockedProjectId ? [lockedProjectId] : DEFAULT_SEARCH_FILTERS_VALUES.project },
+    initialValues,
     validationSchema,
-    onSubmit: noop,
+    onSubmit: () => {
+      if (isTablet) handleDrawerClose()
+    },
     enableReinitialize: true,
     validateOnChange: true
   })
