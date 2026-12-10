@@ -1,4 +1,4 @@
-import { createBrowserRouter, createRoutesFromElements, Outlet, Route } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route } from 'react-router-dom'
 
 import { LayoutPublic } from 'libs/layout-kit/layout-public/LayoutPublic.component.tsx'
 import { ViewCardIssuance } from 'modules/card-issuance/view/ViewCardIssuance.component.tsx'
@@ -15,6 +15,10 @@ import { ViewPublicResourcesGlossary } from 'modules/public-resources-glossary/v
 import { ViewPublicResourcesUserGuide } from 'modules/public-resources-user-guide/view/ViewPublicResourcesUserGuide.component'
 import { ViewPublicTransactions } from 'modules/public-transactions/view/ViewPublicTransactions.component.tsx'
 import { ProtectedRoute } from 'routes/ProtectedRoute.tsx'
+
+// NOTE: the documents module (documents, document detail and card issuance) was released by mistake.
+// It is hidden from the UI until it is ready; the code and backend stay in place. Set to true to enable it again.
+export const IS_DOCUMENTS_ENABLED = false
 
 export const ROUTES = {
   ROOT: '/',
@@ -65,7 +69,7 @@ export const router = createBrowserRouter(
         {/* NOTE: [LOB-2061] revoke dashboard route since it requires additional changes */}
         {/* <Route element={<ViewPublicDashboard />} path={ROUTES.PUBLIC_DASHBOARD} /> */}
         {/* No ProtectedRoute: no org gate here - the backend enforces operator auth (HTTP Basic) on every card endpoint. */}
-        <Route element={<ViewCardIssuance />} path={ROUTES.CARD_ISSUANCE} />
+        <Route element={IS_DOCUMENTS_ENABLED ? <ViewCardIssuance /> : <Navigate to={PATHS.ROOT} replace />} path={ROUTES.CARD_ISSUANCE} />
         <Route element={<ProtectedRoute element={<ViewReportsPublic />} />} path={ROUTES.PUBLIC_REPORTS} />
         <Route element={<ProtectedRoute element={<ViewReportsPublic />} />} path={ROUTES.PUBLIC_REPORTS_WITH_ORG} />
         <Route element={<ProtectedRoute element={<ViewPublicTransactions />} />} path={ROUTES.PUBLIC_TRANSACTIONS} />
@@ -76,9 +80,15 @@ export const router = createBrowserRouter(
           <Route element={<ProtectedRoute element={<ViewPublicEvents />} />} path={ROUTES.PUBLIC_PROJECTS_EVENTS} />
           <Route element={<ProtectedRoute element={<ViewPublicEvents />} />} path={ROUTES.PUBLIC_PROJECTS_EVENTS_WITH_ORG} />
         </Route>
-        <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS} />
-        <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS_WITH_ORG} />
-        <Route element={<ProtectedRoute element={<ViewPublicDocumentDetail />} />} path={ROUTES.PUBLIC_DOCUMENT_DETAIL} />
+        {IS_DOCUMENTS_ENABLED ? (
+          <>
+            <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS} />
+            <Route element={<ProtectedRoute element={<ViewPublicDocuments />} />} path={ROUTES.PUBLIC_DOCUMENTS_WITH_ORG} />
+            <Route element={<ProtectedRoute element={<ViewPublicDocumentDetail />} />} path={ROUTES.PUBLIC_DOCUMENT_DETAIL} />
+          </>
+        ) : (
+          <Route element={<Navigate to={PATHS.ROOT} replace />} path={`${ROUTES.PUBLIC_DOCUMENTS}/*`} />
+        )}
         <Route element={<Outlet />} path={ROUTES.PUBLIC_RESOURCES}>
           <Route element={<ViewPublicResources />} index />
           <Route element={<ViewPublicResourcesGlossary />} path={ROUTES.PUBLIC_RESOURCES_GLOSSARY} />

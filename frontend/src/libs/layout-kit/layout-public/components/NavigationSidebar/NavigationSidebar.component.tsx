@@ -8,7 +8,7 @@ import { useNavigationRoutes } from 'libs/layout-kit/layout-public/components/Na
 import { ListStyled, NavigationStyled } from 'libs/layout-kit/layout-public/components/NavigationSidebar/NavigationSidebar.styles.tsx'
 import { useLayoutPublicContext } from 'libs/layout-kit/layout-public/hooks/useLayoutPublicContext.ts'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
-import { PATHS, getOrgPath } from 'routes'
+import { IS_DOCUMENTS_ENABLED, PATHS, getOrgPath } from 'routes'
 
 import { MenuCategory } from '../LayoutPublicContext/LayoutPublicContext.component'
 
@@ -38,7 +38,7 @@ export const NavigationSidebar = () => {
     { icon: Note1, label: t({ id: 'publicReports' }), route: reportsRoute },
     { icon: ArrowSwapHorizontal, label: t({ id: 'publicTransactions' }), route: transactionsRoute },
     { icon: Notepad2, label: t({ id: 'publicProjects' }), route: projectsRoute, isActive: isProjectsActive },
-    { icon: DocumentText, label: t({ id: 'publicDocuments' }), route: documentsRoute }
+    ...(IS_DOCUMENTS_ENABLED ? [{ icon: DocumentText, label: t({ id: 'publicDocuments' }), route: documentsRoute }] : [])
   ]
 
   const getCurrentPage = (route: string) => route !== PATHS.ROOT && isActiveRouteOrDescendant(route)
