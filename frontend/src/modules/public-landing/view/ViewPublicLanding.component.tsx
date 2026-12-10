@@ -18,7 +18,7 @@ import { LandingPartners } from 'modules/public-landing/components/LandingPartne
 import { LandingPartner } from 'modules/public-landing/components/LandingPartners/LandingPartners.types.ts'
 import { LandingSection } from 'modules/public-landing/components/LandingSection/LandingSection.component.tsx'
 import { getGridColumns } from 'modules/public-landing/utils/grid.ts'
-import { getOrgPath } from 'routes'
+import { IS_DOCUMENTS_ENABLED, getOrgPath } from 'routes'
 
 import { LandingGlobalStyle, LandingStyled, MainStyled, SkipLinkStyled, TopGridStyled } from './ViewPublicLanding.styles'
 
@@ -62,7 +62,7 @@ export const ViewPublicLanding = () => {
             </LandingSection>
             <LandingPartners partners={partners} columns={getGridColumns(partners.length)} />
           </TopGridStyled>
-          <LandingKeys />
+          {IS_DOCUMENTS_ENABLED && <LandingKeys />}
           <LandingFaq ref={faqTitleRef} />
           <LandingGetStarted />
         </MainStyled>
