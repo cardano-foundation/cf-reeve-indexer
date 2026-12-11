@@ -9,7 +9,11 @@ import { LegalDisclosureModal } from 'libs/ui-kit/components/LegalDisclosureModa
 
 import { LandingFooterStyled } from './LandingFooter.styles'
 
-export const LandingFooter = () => {
+interface LandingFooterProps {
+  partnersCount: number
+}
+
+export const LandingFooter = ({ partnersCount }: LandingFooterProps) => {
   const { t } = useTranslations()
   const { handleModalOpen, handleModalClose, isOpen } = useModal()
 
@@ -17,7 +21,7 @@ export const LandingFooter = () => {
     <LandingFooterStyled component="footer" container justifyContent="space-between" alignItems="center" width="100%" spacing={2}>
       <Grid size={{ xs: 12, md: 'grow' }}>
         <Typography component="span" variant="caption" color="textSecondary">
-          {t({ id: 'landingFooterDisclosure' })}
+          {t({ id: 'landingFooterDisclosure' }, { count: partnersCount })}
         </Typography>
       </Grid>
       <Grid container spacing={2}>
