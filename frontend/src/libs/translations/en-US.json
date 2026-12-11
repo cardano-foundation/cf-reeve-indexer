@@ -1006,8 +1006,8 @@
   "landingFaqWhatQuestion": "What is the Reeve Indexer?",
   "landingFaqWhatAnswer": "The Indexer is the public window on Reeve. When an organization records financial data or a document with Reeve, a tamper-resistant fingerprint goes on the Cardano blockchain. This page lets anyone read and verify what has been published.",
   "landingFaqResponsibleQuestion": "Who is responsible for the data?",
-  "landingFaqResponsibleAnswer": "Each organization is responsible for the content it publishes. Reeve guarantees that what you see matches what was recorded; it does not independently verify or audit the figures. Data shown on a partner's own website is the partner's responsibility.",
+  "landingFaqResponsibleAnswer": "Each organization is responsible for the content it publishes. Reeve guarantees that what you see matches what was recorded; it does not independently verify or audit the figures.{count, plural, =0 {} other { Data shown on a partner's own website is the partner's responsibility.}}",
   "landingGetStartedTitle": "Want to publish your own data with Reeve?",
   "landingGetStartedButton": "Get started",
-  "landingFooterDisclosure": "Data shown in the Indexer is published by third-party organizations. Partner websites linked from this page are operated by those partners."
+  "landingFooterDisclosure": "Data shown in the Indexer is published by third-party organizations.{count, plural, =0 {} other { Partner websites linked from this page are operated by those partners.}}"
 }
