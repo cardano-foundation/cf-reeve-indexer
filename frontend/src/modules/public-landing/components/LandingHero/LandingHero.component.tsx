@@ -46,6 +46,9 @@ export const LandingHero = ({ onFaqClick }: LandingHeroProps) => {
           <HeroNoteStyled color="text.secondary" variant="body2">
             {t({ id: 'landingHeroNote' })}
           </HeroNoteStyled>
+          <Link component="button" type="button" onClick={onFaqClick} underline="always" variant="body2" color="text.primary" sx={{ minHeight: 44 }}>
+            {t({ id: 'landingAboutLink' })}
+          </Link>
         </Box>
         <StepsStyled aria-label={t({ id: 'landingStepsLabel' })}>
           {steps.map(({ icon: Icon, label, background }, index) => (
@@ -61,10 +64,7 @@ export const LandingHero = ({ onFaqClick }: LandingHeroProps) => {
           ))}
         </StepsStyled>
         {isMobile && (
-          <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
-            <Link component="button" type="button" onClick={onFaqClick} underline="always" variant="body2" color="text.primary">
-              {t({ id: 'landingFaqLink' })}
-            </Link>
+          <Box display="flex" justifyContent="center">
             <ArrowDown2 aria-hidden color={theme.palette.primary.main} size={48} />
           </Box>
         )}
