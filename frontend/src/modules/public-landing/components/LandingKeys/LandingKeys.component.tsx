@@ -17,12 +17,6 @@ export const LandingKeys = () => {
   const theme = useTheme()
   const { isMobile } = useMediaQueries()
 
-  const keysButton = (
-    <ButtonPrimary component={RouterLink} to={PATHS.CARD_ISSUANCE} viewTransition fullWidth={isMobile} size="small">
-      {t({ id: 'landingKeysButton' })}
-    </ButtonPrimary>
-  )
-
   return (
     <LandingSection
       title={t({ id: 'landingKeysTitle' })}
@@ -31,7 +25,6 @@ export const LandingKeys = () => {
           <Key aria-hidden color={theme.palette.primary.main} size={24} variant="Bold" />
         </KeysIconStyled>
       }
-      action={!isMobile && keysButton}
     >
       <Box display="flex" flexDirection="column">
         <Typography variant="body2">{t({ id: 'landingKeysDescription' })}</Typography>
@@ -41,7 +34,11 @@ export const LandingKeys = () => {
             {t({ id: 'landingKeysNote' })}
           </Typography>
         </KeysNoteStyled>
-        {isMobile && <Box mt={3}>{keysButton}</Box>}
+        <Box mt={3}>
+          <ButtonPrimary component={RouterLink} to={PATHS.CARD_ISSUANCE} viewTransition fullWidth={isMobile} size="small">
+            {t({ id: 'landingKeysButton' })}
+          </ButtonPrimary>
+        </Box>
       </Box>
     </LandingSection>
   )
