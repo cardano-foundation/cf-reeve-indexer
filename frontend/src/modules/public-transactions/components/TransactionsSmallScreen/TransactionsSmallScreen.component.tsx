@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 
 import { ButtonSecondary } from 'features/common'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
+import { COPY_RESET_DELAY } from 'libs/ui-kit/components/ButtonCopy/ButtonCopy.consts'
+import type { CopyState } from 'libs/ui-kit/components/ButtonCopy/ButtonCopy.types'
 import { EmptyStatePage } from 'libs/ui-kit/components/EmptyStatePage/EmptyStatePage.component'
-import { COPY_RESET_DELAY } from 'modules/public-reports/components/ModalAttestation/ModalAttestation.consts'
-import type { CopyState } from 'modules/public-reports/components/ModalAttestation/ModalAttestation.types'
 
 export const TransactionsSmallScreen = () => {
   const { t } = useTranslations()
