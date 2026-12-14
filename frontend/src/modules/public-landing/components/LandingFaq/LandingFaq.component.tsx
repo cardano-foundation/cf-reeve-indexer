@@ -11,7 +11,11 @@ import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
 
 import { FaqAccordionStyled } from './LandingFaq.styles'
 
-export const LandingFaq = forwardRef<HTMLHeadingElement>((_, ref) => {
+interface LandingFaqProps {
+  partnersCount: number
+}
+
+export const LandingFaq = forwardRef<HTMLHeadingElement, LandingFaqProps>(({ partnersCount }, ref) => {
   const { t } = useTranslations()
   const theme = useTheme()
   const { isMobile } = useMediaQueries()
@@ -19,7 +23,7 @@ export const LandingFaq = forwardRef<HTMLHeadingElement>((_, ref) => {
 
   const questions = [
     { question: t({ id: 'landingFaqWhatQuestion' }), answer: t({ id: 'landingFaqWhatAnswer' }) },
-    { question: t({ id: 'landingFaqResponsibleQuestion' }), answer: t({ id: 'landingFaqResponsibleAnswer' }) }
+    { question: t({ id: 'landingFaqResponsibleQuestion' }), answer: t({ id: 'landingFaqResponsibleAnswer' }, { count: partnersCount }) }
   ]
 
   return (

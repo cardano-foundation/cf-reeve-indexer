@@ -63,11 +63,11 @@ export const ViewPublicLanding = () => {
             <LandingPartners partners={partners} columns={getGridColumns(partners.length)} />
           </TopGridStyled>
           {IS_DOCUMENTS_ENABLED && <LandingKeys />}
-          <LandingFaq ref={faqTitleRef} />
+          <LandingFaq ref={faqTitleRef} partnersCount={partners.length} />
           <LandingGetStarted />
         </MainStyled>
       </Box>
-      <LandingFooter />
+      <LandingFooter partnersCount={partners.length} />
       <CookieConsentBanner />
     </LandingStyled>
   )

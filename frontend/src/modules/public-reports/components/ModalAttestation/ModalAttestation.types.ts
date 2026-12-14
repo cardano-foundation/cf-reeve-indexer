@@ -11,17 +11,6 @@ export interface ModalAttestationProps extends SelectedAttestation {
   onClose: () => void
 }
 
-export type CopyState = 'idle' | 'copied' | 'failed'
-
 export interface AttestationDetailsProps {
   identity: IdentityAttestationView
-}
-
-export interface AttestationCopyButtonProps {
-  label: string
-  value: string
-}
-
-export interface AttestationExplorerLinkProps {
-  value: string
 }
