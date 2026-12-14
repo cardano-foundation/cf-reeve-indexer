@@ -1,13 +1,15 @@
-import Fade from '@mui/material/Fade'
+import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
+import { ExportSquare } from 'iconsax-react'
 
 import { EXTERNAL_URLS } from 'libs/const/urls.ts'
-import { LogoContainerStyled, LogoStyled } from 'libs/layout-kit/layout-public/components/LogoSidebar/LogoSidebar.styles.tsx'
+import { CollapsibleLabelStyled, CollapsibleRowStyled, LogoContainerStyled, LogoStyled } from 'libs/layout-kit/layout-public/components/LogoSidebar/LogoSidebar.styles.tsx'
 import { useTranslations } from 'libs/translations/hooks/useTranslations.ts'
 import { ButtonSecondary } from 'libs/ui-kit/components/ButtonSecondary/ButtonSecondary.component.tsx'
 import { LogoIcon } from 'libs/ui-kit/components/LogoIcon/LogoIcon.tsx'
+import { Tooltip } from 'libs/ui-kit/components/Tooltip/Tooltip.component.tsx'
 
 interface LogoSidebarProps {
   isSidebarOpen: boolean
@@ -16,18 +18,36 @@ interface LogoSidebarProps {
 export const LogoSidebar = ({ isSidebarOpen }: LogoSidebarProps) => {
   const { t } = useTranslations()
 
+  const productLinkLabel = t({ id: 'sidebarProductLink' })
+
   return (
     <LogoContainerStyled $isSidebarOpen={isSidebarOpen}>
-      <Grid container justifyContent="center" spacing={1}>
-        <Fade appear={false} in={isSidebarOpen} timeout={{ enter: 2000, exit: 0 }} unmountOnExit>
-          <Grid container justifyContent="center" size={12}>
-            <ButtonSecondary href={EXTERNAL_URLS.PRODUCT_PAGE} size="small">
-              {t({ id: 'landingProductPage' })}
-            </ButtonSecondary>
-          </Grid>
-        </Fade>
-        <Fade appear={false} in={isSidebarOpen} timeout={{ enter: 2000, exit: 0 }} unmountOnExit>
-          <Grid container spacing={1}>
+      <Box display="flex" flexDirection="column" alignItems="center">
+        <Tooltip
+          title={productLinkLabel}
+          placement="right"
+          arrow={false}
+          disableFocusListener={isSidebarOpen}
+          disableHoverListener={isSidebarOpen}
+          disableInteractive={isSidebarOpen}
+          disableTouchListener={isSidebarOpen}
+        >
+          <ButtonSecondary
+            href={EXTERNAL_URLS.PRODUCT_PAGE}
+            {...{ target: '_blank', rel: 'noopener noreferrer' }}
+            aria-label={productLinkLabel}
+            size="small"
+            variant="text"
+            sx={{ minWidth: 0, py: 1, px: 1.5, color: 'text.secondary' }}
+          >
+            <ExportSquare aria-hidden color="currentColor" size={16} />
+            <CollapsibleLabelStyled $isVisible={isSidebarOpen} $gapSide="start">
+              {productLinkLabel}
+            </CollapsibleLabelStyled>
+          </ButtonSecondary>
+        </Tooltip>
+        <CollapsibleRowStyled $isVisible={isSidebarOpen}>
+          <Grid container spacing={1} wrap="nowrap">
             <Grid size="auto">
               <Typography component="span" variant="caption" whiteSpace="nowrap">
                 {t(
@@ -57,22 +77,18 @@ export const LogoSidebar = ({ isSidebarOpen }: LogoSidebarProps) => {
               </Typography>
             </Grid>
           </Grid>
-        </Fade>
-        <Grid alignItems="center" container spacing={1}>
-          <Fade appear={false} in={isSidebarOpen} timeout={{ enter: 2000, exit: 0 }} unmountOnExit>
-            <Grid size="auto">
-              <Typography component="span" variant="body2" whiteSpace="nowrap">
-                {t({ id: 'poweredByLogoLabel' })}
-              </Typography>
-            </Grid>
-          </Fade>
-          <Grid width="auto">
-            <LogoStyled $isSidebarOpen={isSidebarOpen}>
-              <LogoIcon />
-            </LogoStyled>
-          </Grid>
-        </Grid>
-      </Grid>
+        </CollapsibleRowStyled>
+        <Box display="flex" alignItems="center" sx={{ mt: isSidebarOpen ? 2 : 1, transition: 'margin-top 0.3s ease-in-out' }}>
+          <CollapsibleLabelStyled $isVisible={isSidebarOpen} $gapSide="end">
+            <Typography component="span" variant="body2">
+              {t({ id: 'poweredByLogoLabel' })}
+            </Typography>
+          </CollapsibleLabelStyled>
+          <LogoStyled $isSidebarOpen={isSidebarOpen}>
+            <LogoIcon />
+          </LogoStyled>
+        </Box>
+      </Box>
     </LogoContainerStyled>
   )
 }
