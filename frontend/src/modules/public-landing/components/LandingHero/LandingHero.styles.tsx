@@ -1,4 +1,5 @@
 import Box, { BoxProps as BoxPropsMUI } from '@mui/material/Box'
+import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import { styled } from 'styled-components'
 
@@ -82,6 +83,14 @@ export const HeroNoteStyled = styled(Typography)`
 
     ${MOTION_SAFE} {
       animation: ${rise} 0.6s 0.2s ease both;
+    }
+  }
+`
+
+export const HeroLinkStyled = styled(Link)`
+  && {
+    ${MOTION_SAFE} {
+      animation: ${rise} 0.6s 0.3s ease both;
     }
   }
 `
