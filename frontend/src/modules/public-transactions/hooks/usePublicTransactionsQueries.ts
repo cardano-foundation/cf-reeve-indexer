@@ -10,13 +10,15 @@ interface PublicTransactionsQueriesState {
   filters: SearchQuickFiltersValues & SearchFiltersValues
   pagination: { page: number; size: number }
   sorting: { sortBy: string; sortOrder: 'asc' | 'desc' | null | undefined }
+  isEnabled: boolean
 }
 
 export const usePublicTransactionsQueries = (state: PublicTransactionsQueriesState) => {
   const {
     filters,
     pagination: { page, size },
-    sorting: { sortBy, sortOrder }
+    sorting: { sortBy, sortOrder },
+    isEnabled
   } = state
 
   const { selectedOrganisation } = useLayoutPublicContext()
@@ -34,7 +36,7 @@ export const usePublicTransactionsQueries = (state: PublicTransactionsQueriesSta
       }
     },
     [selectedOrganisation, filters, page, size, sortBy, sortOrder],
-    Boolean(selectedOrganisation)
+    Boolean(selectedOrganisation) && isEnabled
   )
 
   const isFetching = isTransactionsFetching
