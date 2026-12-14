@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 
 import { publicTransactionsIllustration } from 'assets/images'
 import { ButtonPrimary, ButtonSecondary } from 'features/common'
+import { useMediaQueries } from 'hooks'
 import { useLayoutPublicContext } from 'libs/layout-kit/layout-public/hooks/useLayoutPublicContext.ts'
 import { useSelectedOrganisationName } from 'libs/layout-kit/layout-public/hooks/useSelectedOrganisationName.ts'
 import { LayoutPublic } from 'libs/layout-kit/layout-public/LayoutPublic.component.tsx'
@@ -25,6 +26,7 @@ export const ViewPublicEvents = () => {
   const { organisations, selectedOrganisation, setSelectedOrganisation } = useLayoutPublicContext()
   const effectiveOrganisation = selectedOrganisation || orgIdFromPath || ''
   const organisationName = useSelectedOrganisationName()
+  const { isTablet } = useMediaQueries()
 
 
   const { data, drawer, filters, options, pagination, sorting } = usePublicEvents(lockedProjectId)
@@ -46,7 +48,7 @@ export const ViewPublicEvents = () => {
   const { filters: drawerFilters, quickFilters, handleClearFilters, hasFiltersSelected, isApplyDisabled, isClearDisabled } = filters
 
   return (
-    <PublicEventsContextProvider value={{ filters, options }}>
+    <PublicEventsContextProvider value={{ filters, options, sorting }}>
       <LayoutPublic.Header>
         <LayoutPublic.Header.ButtonBack to={getOrgPath('projects', effectiveOrganisation)} />
         <LayoutPublic.Header.Details description={t({ id: 'publicEventsViewDescription' })} title={t({ id: 'publicEventsViewTitle' })} />
@@ -65,7 +67,7 @@ export const ViewPublicEvents = () => {
         )}
       </LayoutPublic.Main>
       <LayoutPublic.Drawer open={isDrawerOpen}>
-        <LayoutPublic.Drawer.Header title={t({ id: 'filters' })} onClose={handleDrawerClose} />
+        <LayoutPublic.Drawer.Header title={t({ id: isTablet ? 'filterAndSearch' : 'filters' })} onClose={handleDrawerClose} />
         <LayoutPublic.Drawer.Content>
           <FormikProvider value={drawerFilters}>
             <SearchFilters />

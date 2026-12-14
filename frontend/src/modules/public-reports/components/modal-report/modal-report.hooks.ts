@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react'
 import { useModal } from 'features/common'
 import { ReportEntity } from 'libs/api-connectors/backend-connector-reeve/api/reports/publicReportsApi.types'
 import { useDownloadPublicReportModel } from 'libs/models/reports-model/DownloadPublicReport/DownloadPublicReportModel.service.ts'
+import { COPY_RESET_DELAY } from 'libs/ui-kit/components/ButtonCopy/ButtonCopy.consts.ts'
+import type { CopyState } from 'libs/ui-kit/components/ButtonCopy/ButtonCopy.types.ts'
 import { useSnackbar } from 'libs/ui-kit/components/Snackbar/useSnackbar.tsx'
 import { saveFile } from 'libs/utils/saveFile.ts'
-import { COPY_RESET_DELAY } from 'modules/public-reports/components/ModalAttestation/ModalAttestation.consts'
-import type { CopyState } from 'modules/public-reports/components/ModalAttestation/ModalAttestation.types'
 import { getReportPeriod } from 'modules/public-reports/utils/payload'
 import { getOrgPath } from 'routes'
 
@@ -27,12 +27,7 @@ export const useModalReportView = () => {
     handleModalReportOpen()
   }
 
-  const handleReportViewClose = () => {
-    setReport(null)
-    handleModalReportClose()
-  }
-
-  return { report, handleReportViewClose, handleReportViewOpen, isReportViewOpen: isModalReportOpen }
+  return { report, handleReportViewClose: handleModalReportClose, handleReportViewOpen, isReportViewOpen: isModalReportOpen }
 }
 
 export const useModalReportDownload = (report: ReportEntity) => {

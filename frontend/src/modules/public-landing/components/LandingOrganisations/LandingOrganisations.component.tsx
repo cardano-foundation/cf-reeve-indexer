@@ -84,7 +84,7 @@ export const LandingOrganisations = ({ organisations, organisationsLastUpdated, 
   const pageSize = isMobile ? ORGANISATIONS_PAGE_SIZE.MOBILE : ORGANISATIONS_PAGE_SIZE.DESKTOP
 
   const { filters } = useLandingOrganisationsFilters()
-  const { items, filteredCount, columns, visibleItems, currentPage, pageCount, handlePageChange } = useLandingOrganisations(
+  const { items, hasToolbar, filteredCount, columns, visibleItems, currentPage, pageCount, handlePageChange } = useLandingOrganisations(
     organisations ?? [],
     organisationsLastUpdated ?? [],
     filters.values,
@@ -124,10 +124,6 @@ export const LandingOrganisations = ({ organisations, organisationsLastUpdated, 
   if (items.length === 1) {
     const [organisation] = items
 
-    if (isMobile) {
-      return <OrganisationCard id={organisation.id} name={organisation.name} lastUpdated={organisation.lastUpdated} index={0} />
-    }
-
     return (
       <OrganisationRowStyled>
         <OrganisationIdentity name={organisation.name} lastUpdated={organisation.lastUpdated} index={0} />
@@ -144,6 +140,18 @@ export const LandingOrganisations = ({ organisations, organisationsLastUpdated, 
     )
   }
 
+  if (items.length <= 3) {
+    return (
+      <OrganisationGridStyled $columns={1} $pageRows={null}>
+        {visibleItems.map((organisation) => (
+          <li key={organisation.id}>
+            <OrganisationCard id={organisation.id} name={organisation.name} lastUpdated={organisation.lastUpdated} index={items.indexOf(organisation)} />
+          </li>
+        ))}
+      </OrganisationGridStyled>
+    )
+  }
+
   const unfilteredPageCount = Math.ceil(items.length / pageSize)
 
   const sortItems = [
@@ -154,21 +162,25 @@ export const LandingOrganisations = ({ organisations, organisationsLastUpdated, 
   return (
     <FormikProvider value={filters}>
       <Box display="flex" flexDirection="column" gap={2}>
-        <ToolbarStyled component={Form} role="search">
-          <FieldText
-            name="search"
-            type="text"
-            placeholder={t({ id: 'landingSearchOrganisations' })}
-            slotProps={{ input: { startAdornment: <SearchIconStyled /> }, htmlInput: { 'aria-label': t({ id: 'landingSearchOrganisations' }) } }}
-          />
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
-          <FieldSelect name="sort" label="landingSortBy" items={sortItems} />
-        </ToolbarStyled>
-        <Typography color="text.secondary" variant="caption" role="status">
-          {filteredCount === items.length
-            ? t({ id: 'landingOrganisationsCount' }, { count: items.length })
-            : t({ id: 'landingOrganisationsFilteredCount' }, { count: filteredCount, total: items.length })}
-        </Typography>
+        {hasToolbar && (
+          <>
+            <ToolbarStyled component={Form} role="search">
+              <FieldText
+                name="search"
+                type="text"
+                placeholder={t({ id: 'landingSearchOrganisations' })}
+                slotProps={{ input: { startAdornment: <SearchIconStyled /> }, htmlInput: { 'aria-label': t({ id: 'landingSearchOrganisations' }) } }}
+              />
+              <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
+              <FieldSelect name="sort" label="landingSortBy" items={sortItems} />
+            </ToolbarStyled>
+            <Typography color="text.secondary" variant="caption" role="status">
+              {filteredCount === items.length
+                ? t({ id: 'landingOrganisationsCount' }, { count: items.length })
+                : t({ id: 'landingOrganisationsFilteredCount' }, { count: filteredCount, total: items.length })}
+            </Typography>
+          </>
+        )}
         {filteredCount === 0 ? (
           <NoResultsStackStyled>
             <Box aria-hidden display="flex" flexDirection="column" gap={2} sx={{ visibility: 'hidden' }}>
