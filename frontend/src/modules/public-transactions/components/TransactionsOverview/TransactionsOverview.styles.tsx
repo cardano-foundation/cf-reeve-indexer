@@ -1,6 +1,8 @@
 import Box, { BoxProps as BoxPropsMUI } from '@mui/material/Box'
 import { styled } from 'styled-components'
 
+import { TRANSACTIONS_MIN_WIDTH } from 'modules/public-transactions/utils/breakpoints.ts'
+
 export const OverviewStyled = styled(Box)<BoxPropsMUI>`
   && {
     display: grid;
@@ -8,8 +10,12 @@ export const OverviewStyled = styled(Box)<BoxPropsMUI>`
     gap: ${({ theme }) => theme.spacing(2)};
     margin: 0;
 
-    ${({ theme }) => theme.breakpoints.down('md')} {
+    ${({ theme }) => theme.breakpoints.down(TRANSACTIONS_MIN_WIDTH)} {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    ${({ theme }) => theme.breakpoints.down('sm')} {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 `

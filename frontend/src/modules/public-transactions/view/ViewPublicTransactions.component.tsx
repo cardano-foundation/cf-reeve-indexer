@@ -1,14 +1,11 @@
-import { useTheme } from '@mui/material'
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import { FormikProvider } from 'formik'
-import { Monitor } from 'iconsax-react'
 import { useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
 import { publicTransactionsIllustration } from 'assets/images'
 import { ButtonPrimary, ButtonSecondary } from 'features/common'
-import { useMediaQueries } from 'hooks'
 import { OrganisationEntity } from 'libs/api-connectors/backend-connector-reeve/api/organisation/organisationApi.types.ts'
 import { LegalDisclosureAttribution } from 'libs/layout-kit/layout-public/components/LegalDisclosureAttribution/LegalDisclosureAttribution.component.tsx'
 import { useLayoutPublicContext } from 'libs/layout-kit/layout-public/hooks/useLayoutPublicContext.ts'
@@ -22,6 +19,7 @@ import { SearchedTransactions } from 'modules/public-transactions/components/Sea
 import { SearchFilters } from 'modules/public-transactions/components/SearchFilters/SearchFilters.component.tsx'
 import { TransactionsAbout } from 'modules/public-transactions/components/TransactionsAbout/TransactionsAbout.component.tsx'
 import { TransactionsOverview } from 'modules/public-transactions/components/TransactionsOverview/TransactionsOverview.component.tsx'
+import { TransactionsSmallScreen } from 'modules/public-transactions/components/TransactionsSmallScreen/TransactionsSmallScreen.component.tsx'
 import { usePublicTransactions } from 'modules/public-transactions/hooks/usePublicTransactions.ts'
 
 export const ViewPublicTransactions = () => {
@@ -31,9 +29,7 @@ export const ViewPublicTransactions = () => {
   const { organisations, setSelectedOrganisation } = useLayoutPublicContext()
   const organisationName = useSelectedOrganisationName()
 
-  const { data, drawer, filters, options, pagination, sorting } = usePublicTransactions()
-  const { isTablet } = useMediaQueries()
-  const theme = useTheme()
+  const { data, drawer, filters, options, pagination, sorting, isSmallScreen } = usePublicTransactions()
 
   useEffect(() => {
     const orgId = orgIdFromPath || searchParams.get('organisation_id')
@@ -59,13 +55,13 @@ export const ViewPublicTransactions = () => {
         </Box>
         <LegalDisclosureButton />
       </LayoutPublic.Header>
-      {isTablet ? (
-        <LayoutPublic.Main flexDirection="column">
-          <EmptyStatePage
-            asset={<Monitor aria-hidden color={theme.palette.action.disabled} size={56} variant="Outline" />}
-            hint={t({ id: 'publicTransactionsMobileUnavailableHint' })}
-            message={t({ id: 'publicTransactionsMobileUnavailableMessage' })}
-          />
+      {isSmallScreen ? (
+        <LayoutPublic.Main flexDirection="column" gap={6} pb={6}>
+          <Box display="flex" flexDirection="column" gap={2}>
+            <LegalDisclosureAttribution />
+            <TransactionsOverview />
+          </Box>
+          <TransactionsSmallScreen />
         </LayoutPublic.Main>
       ) : (
         <>
