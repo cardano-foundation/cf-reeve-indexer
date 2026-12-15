@@ -1,4 +1,5 @@
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, ScrollRestoration } from 'react-router-dom'
+import { get } from 'lodash'
 
 import { LayoutPublic } from 'libs/layout-kit/layout-public/LayoutPublic.component.tsx'
 import { ViewCardIssuance } from 'modules/card-issuance/view/ViewCardIssuance.component.tsx'
@@ -18,8 +19,9 @@ import { ProtectedRoute } from 'routes/ProtectedRoute.tsx'
 
 // NOTE: the documents module (documents, document detail and card issuance) was released by mistake.
 // It is hidden from the UI until it is ready; the code and backend stay in place.
-// Set VITE_IS_DOCUMENTS_ENABLED=true to enable it again.
-export const IS_DOCUMENTS_ENABLED = import.meta.env.VITE_IS_DOCUMENTS_ENABLED === 'true'
+// Toggle at runtime: set VITE_IS_DOCUMENTS_ENABLED=true in the deployment env; it is
+// substituted into env.global.js at container startup and read via window.env.
+export const IS_DOCUMENTS_ENABLED = get(window, 'env.VITE_IS_DOCUMENTS_ENABLED') === 'true'
 
 export const ROUTES = {
   ROOT: '/',
