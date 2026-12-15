@@ -53,6 +53,7 @@ services:
     environment:
       PORT: "3002"
       VITE_API_URL: ${VITE_API_URL:-http://localhost:9002}
+      VITE_IS_DOCUMENTS_ENABLED: ${VITE_IS_DOCUMENTS_ENABLED:-false}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend-http.entrypoints=web"

@@ -22,7 +22,7 @@ mkdir -p \
     "$NGINX_TEMP_DIR/scgi"
 sed "s|__CSP_DOMAIN__|${CSP_DOMAIN}|g" \
     /app/runtime-csp.conf.template >"$RUNTIME_DIR/csp.conf"
-envsubst '${VITE_API_URL} ${VITE_VERSION}' \
+envsubst '${VITE_API_URL} ${VITE_VERSION} ${VITE_IS_DOCUMENTS_ENABLED}' \
     </app/env.global.tmp.js >"$RUNTIME_DIR/env.global.js"
 
 exec nginx -g "pid $NGINX_TEMP_DIR/nginx.pid; daemon off;"
