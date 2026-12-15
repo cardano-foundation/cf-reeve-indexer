@@ -48,6 +48,7 @@ jobs:
           HUB_DOCKER_COM_USER: ${{ secrets.HUB_DOCKER_COM_USER }}
           HUB_DOCKER_COM_PASS: ${{ secrets.HUB_DOCKER_COM_PASS }}
           DOCKER_REGISTRIES: "${{ secrets.DOCKER_REGISTRIES }}"
+          EARTH_VERSION: '0.8.20'
 
       - name: Set up JDK
         uses: actions/setup-java@v4
