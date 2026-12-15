@@ -1,8 +1,7 @@
-import Link from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
-import { Copy, DocumentDownload, ExportSquare, TickCircle } from 'iconsax-react'
+import { Copy, DocumentDownload, TickCircle } from 'iconsax-react'
 import { useState } from 'react'
 
 import { Modal } from 'features/common'
@@ -14,9 +13,10 @@ import { truncateHash } from 'libs/documents-kit/utils/format.ts'
 import { getLegalName, useGLEIFVerification } from 'libs/hooks/useGLEIFVerification'
 import { useSelectedOrganisationName } from 'libs/layout-kit/layout-public/hooks/useSelectedOrganisationName.ts'
 import { useTranslations } from 'libs/translations/hooks/useTranslations'
+import { ButtonCopy } from 'libs/ui-kit/components/ButtonCopy/ButtonCopy.component.tsx'
 import { ButtonSecondary } from 'libs/ui-kit/components/ButtonSecondary/ButtonSecondary.component.tsx'
 import { DetailRow } from 'libs/ui-kit/components/DetailRow/DetailRow.component.tsx'
-import { EXPLORER_TX_URL } from 'libs/ui-kit/components/LinkExplorer/LinkExplorer.consts.ts'
+import { LinkExplorer } from 'libs/ui-kit/components/LinkExplorer/LinkExplorer.component.tsx'
 import { ModalFullScreenActionsStyled, ModalFullScreenContentStyled } from 'libs/ui-kit/components/ModalFullScreen/ModalFullScreen.styles.tsx'
 import { Snackbar, SnackbarType } from 'libs/ui-kit/components/Snackbar/Snackbar.component.tsx'
 import { Tooltip } from 'libs/ui-kit/components/Tooltip/Tooltip.component.tsx'
@@ -161,18 +161,10 @@ const ReportDetails = ({ report, onAttestationSelect }: ReportDetailsProps) => {
         t({ id: 'none' })
       ),
       actions: report.txHash && (
-        <Tooltip title={t({ id: 'openInExplorer' })} disableTouchListener>
-          <Link
-            aria-label={t({ id: 'openInExplorer' })}
-            color="inherit"
-            display="flex"
-            href={`${EXPLORER_TX_URL}${encodeURIComponent(report.txHash)}`}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <ExportSquare size={20} variant="Outline" />
-          </Link>
-        </Tooltip>
+        <>
+          <ButtonCopy label={t({ id: 'onChainRecord' })} value={report.txHash} />
+          <LinkExplorer value={report.txHash} />
+        </>
       )
     }
   ]
