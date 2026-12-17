@@ -48,6 +48,7 @@ services:
     environment:
       PORT: "3002"
       VITE_API_URL: ${API_URL:-http://localhost:9002}
+      VITE_IS_DOCUMENTS_ENABLED: ${VITE_IS_DOCUMENTS_ENABLED:-false}
     networks:
       - lob
     labels:

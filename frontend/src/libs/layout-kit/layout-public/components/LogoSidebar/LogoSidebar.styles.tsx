@@ -16,6 +16,46 @@ export const LogoContainerStyled = styled(Box)<LogoContainerStyledProps>`
   }
 `
 
+interface CollapsibleLabelStyledProps {
+  $isVisible: boolean
+  $gapSide: 'start' | 'end'
+}
+
+export const CollapsibleLabelStyled = styled.span<CollapsibleLabelStyledProps>`
+  && {
+    display: inline-block;
+    max-width: ${({ $isVisible }) => ($isVisible ? '12rem' : '0')};
+    ${({ $gapSide }) => ($gapSide === 'start' ? 'margin-inline-start' : 'margin-inline-end')}: ${({ theme, $isVisible }) => ($isVisible ? theme.spacing(1) : '0')};
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: ${({ $isVisible }) => ($isVisible ? 1 : 0)};
+    transition:
+      max-width 0.3s ease-in-out,
+      margin 0.3s ease-in-out,
+      opacity 0.3s ease-in-out;
+  }
+`
+
+interface CollapsibleRowStyledProps {
+  $isVisible: boolean
+}
+
+export const CollapsibleRowStyled = styled(Box)<CollapsibleRowStyledProps>`
+  && {
+    max-height: ${({ $isVisible }) => ($isVisible ? '2rem' : '0')};
+    margin-top: ${({ theme, $isVisible }) => ($isVisible ? theme.spacing(0.5) : '0')};
+    padding-inline: ${({ theme }) => theme.spacing(0.5)};
+    overflow: hidden;
+    opacity: ${({ $isVisible }) => ($isVisible ? 1 : 0)};
+    visibility: ${({ $isVisible }) => ($isVisible ? 'visible' : 'hidden')};
+    transition:
+      max-height 0.3s ease-in-out,
+      margin-top 0.3s ease-in-out,
+      opacity 0.3s ease-in-out,
+      visibility 0.3s;
+  }
+`
+
 interface LogoStyledProps {
   $isSidebarOpen: boolean
 }

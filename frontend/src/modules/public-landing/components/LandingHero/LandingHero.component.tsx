@@ -1,6 +1,5 @@
 import { useTheme } from '@mui/material'
 import Box from '@mui/material/Box'
-import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import { ArrowDown2, Buliding, DocumentText, ShieldTick } from 'iconsax-react'
 
@@ -11,6 +10,7 @@ import { colors } from 'libs/ui-kit/theme/colors.ts'
 import {
   HeroClaimStyled,
   HeroInnerStyled,
+  HeroLinkStyled,
   HeroNoteStyled,
   HeroStyled,
   HeroTitleStyled,
@@ -46,6 +46,9 @@ export const LandingHero = ({ onFaqClick }: LandingHeroProps) => {
           <HeroNoteStyled color="text.secondary" variant="body2">
             {t({ id: 'landingHeroNote' })}
           </HeroNoteStyled>
+          <HeroLinkStyled {...{ component: 'button' }} type="button" onClick={onFaqClick} underline="always" variant="body2" color="text.primary" sx={{ minHeight: 44 }}>
+            {t({ id: 'landingAboutLink' })}
+          </HeroLinkStyled>
         </Box>
         <StepsStyled aria-label={t({ id: 'landingStepsLabel' })}>
           {steps.map(({ icon: Icon, label, background }, index) => (
@@ -61,10 +64,7 @@ export const LandingHero = ({ onFaqClick }: LandingHeroProps) => {
           ))}
         </StepsStyled>
         {isMobile && (
-          <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
-            <Link component="button" type="button" onClick={onFaqClick} underline="always" variant="body2" color="text.primary">
-              {t({ id: 'landingFaqLink' })}
-            </Link>
+          <Box display="flex" justifyContent="center">
             <ArrowDown2 aria-hidden color={theme.palette.primary.main} size={48} />
           </Box>
         )}

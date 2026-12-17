@@ -1,0 +1,1 @@
+export const TRANSACTIONS_MIN_WIDTH = 1280
