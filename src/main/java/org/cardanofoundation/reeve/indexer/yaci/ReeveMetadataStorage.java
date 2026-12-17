@@ -104,11 +104,12 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
                                 objectMapper.readValue(metadata.getBody(), ReeveMetadata.class);
                         rawMetadata.setTxHash(metadata.getTxHash());
                         // Chain context, carried over before the payload is trusted for anything:
-                        // yaci-store resolved both from the block this tx was found in, so they are
+                        // yaci-store resolved all three from the block this tx was found in, so they are
                         // the only trustworthy "when" a consumer gets. The payload's own
                         // metadata.timestamp is publisher-supplied and may say anything.
                         rawMetadata.setSlot(metadata.getSlot());
                         rawMetadata.setBlockTime(metadata.getBlockTime());
+                        rawMetadata.setBlockHeight(metadata.getBlockNumber());
                         Map metadataCborMap = (Map) CborSerializationUtil
                                 .deserialize(HexUtil.decodeHexString(metadata.getCbor()));
                         DataItem dataItem = metadataCborMap
@@ -268,7 +269,8 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
                         .accountingRegime(rawMetadata.getAccountingRegime())
                         .fields((String) rawMetadata.getData()).identityVerified(identityVerified)
                         .metadataHash(rawMetadata.getMetadataHash())
-                        .blockTime(rawMetadata.getBlockTime()).build();
+                        .blockTime(rawMetadata.getBlockTime())
+                        .blockHeight(rawMetadata.getBlockHeight()).build();
                 reportRepository.saveAndFlush(reportEntity);
             }
             if (rawMetadata.getType() == ReeveTransactionType.REPORT_V2) {
@@ -281,7 +283,8 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
                         .accountingRegime(rawMetadata.getAccountingRegime())
                         // .fields((String) rawMetadata.getData()).identityVerified(identityVerified) // Fields stored in contract data
                         .metadataHash(rawMetadata.getMetadataHash())
-                        .blockTime(rawMetadata.getBlockTime()).build();
+                        .blockTime(rawMetadata.getBlockTime())
+                        .blockHeight(rawMetadata.getBlockHeight()).build();
                 reportRepository.saveAndFlush(reportEntity);
             }
         });

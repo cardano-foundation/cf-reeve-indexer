@@ -45,6 +45,7 @@ public class IdentityAttestationView {
     private String lei;
     private String txHash;
     private Long blockTime;
+    private Long blockHeight;
     private String credentialTxHash;
 
     /**
@@ -55,11 +56,12 @@ public class IdentityAttestationView {
      * @param aid the identifier/AID the credential is presented for (also the credential lookup key)
      * @param txHash the txHash of the attesting (report/document) entity, not the credential's own tx
      * @param blockTime the block time of that attesting entity's tx
+     * @param blockHeight the block height of that tx, or null when the entity doesn't store it (documents)
      * @param credential the resolved credential row
      * @param schemaRegistry resolves {@code credential.schemaSaid} to a human-readable name
      * @param objectMapper parses {@code credential.claims} JSON into a map
      */
-    public static IdentityAttestationView from(String aid, String txHash, Long blockTime,
+    public static IdentityAttestationView from(String aid, String txHash, Long blockTime, Long blockHeight,
             CredentialEntity credential, CredentialSchemaRegistry schemaRegistry, ObjectMapper objectMapper) {
         String schemaSaid = credential.getSchemaSaid();
         String schemaName = schemaRegistry.forSaid(schemaSaid)
@@ -75,6 +77,7 @@ public class IdentityAttestationView {
                 .lei(credential.getLei())
                 .txHash(txHash)
                 .blockTime(blockTime)
+                .blockHeight(blockHeight)
                 .credentialTxHash(credential.getTxHash())
                 .build();
     }

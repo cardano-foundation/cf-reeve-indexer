@@ -66,4 +66,7 @@ public class ReportEntity {
 
     private Long blockTime;
 
+    /** Height of the block holding this tx. Null on reports indexed before this column existed. */
+    private Long blockHeight;
+
 }

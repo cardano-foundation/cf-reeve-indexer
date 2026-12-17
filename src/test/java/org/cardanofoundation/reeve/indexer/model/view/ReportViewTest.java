@@ -93,4 +93,22 @@ public class ReportViewTest {
         assertNull(view.getBlockTime());
         assertFalse(json.contains("blockTime"));
     }
+
+    @Test
+    void fromEntityCarriesBlockHeightWhenPresent() throws Exception {
+        ReportEntity entity = baseReport().blockHeight(11_234_567L).build();
+
+        ReportView view = ReportView.fromEntity(entity, org(), objectMapper);
+
+        assertEquals(11_234_567L, view.getBlockHeight());
+        assertTrue(objectMapper.writeValueAsString(view).contains("\"blockHeight\":11234567"));
+    }
+
+    @Test
+    void missingBlockHeightIsOmittedFromJson() throws Exception {
+        ReportView view = ReportView.fromEntity(baseReport().build(), org(), objectMapper);
+
+        assertNull(view.getBlockHeight());
+        assertFalse(objectMapper.writeValueAsString(view).contains("blockHeight"));
+    }
 }

@@ -51,6 +51,8 @@ public class ReportView {
 
     private Long blockTime;
 
+    private Long blockHeight;
+
     private Map<String, Object> data; // Assuming fields is a JSON string, adjust as necessary
 
     private List<IdentityAttestationView> identities;
@@ -70,6 +72,7 @@ public class ReportView {
                 .currency(organisationEntity.getCurrencyId())
                 .txHash(entity.getTxHash())
                 .blockTime(entity.getBlockTime())
+                .blockHeight(entity.getBlockHeight())
                 .data(transformedData)
                 .build();
     }
