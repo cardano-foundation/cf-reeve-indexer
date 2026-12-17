@@ -46,7 +46,7 @@ const SearchQuickFilters = ({ options }: SearchQuickFiltersProps) => {
           noOptionsText={debouncedTransactionNumberSearchTerm ? t({ id: 'noOptionsTransactionNumber' }) : t({ id: 'transactionNumberSearchPlaceholder' })}
           inputValue={transactionNumberSearchTerm} 
           onInputChange={(_event, value, reason) => { 
-            if (reason !== 'reset') setTransactionNumberSearchTerm(value) }} 
+            if (!['reset', 'selectOption', 'removeOption'].includes(reason)) setTransactionNumberSearchTerm(value) }}
           filterOptions={(x) => x} />
       </TableToolbar.QuickFilters.Field>
     </TableToolbar.QuickFilters>

@@ -46,7 +46,7 @@ export const SearchFilters = () => {
               noOptionsText={debouncedTransactionNumberSearchTerm ? t({ id: 'noOptionsTransactionNumber' }) : t({ id: 'transactionNumberSearchPlaceholder' })}
               inputValue={transactionNumberSearchTerm} 
               onInputChange={(_event, value, reason) => { 
-                if (reason !== 'reset') setTransactionNumberSearchTerm(value) }} 
+                if (!['reset', 'selectOption', 'removeOption'].includes(reason)) setTransactionNumberSearchTerm(value) }}
               filterOptions={(x) => x} />
           </Grid>
           <Grid size={12}>
