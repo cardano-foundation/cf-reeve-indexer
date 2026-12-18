@@ -111,4 +111,20 @@ public class ReportViewTest {
         assertNull(view.getBlockHeight());
         assertFalse(objectMapper.writeValueAsString(view).contains("blockHeight"));
     }
+
+    @Test
+    void attestedMetadataIsReturnedOnlyWhenPresent() throws Exception {
+        ReportEntity attested = baseReport().organisationLei("REEVETESTLEI00000052").module("REPORT")
+                .submittedAt("2026-12-18T10:38:47Z").setId("set-1").build();
+
+        String json = objectMapper.writeValueAsString(ReportView.fromEntity(attested, org(), objectMapper));
+        String older = objectMapper.writeValueAsString(ReportView.fromEntity(baseReport().build(), org(), objectMapper));
+
+        assertTrue(json.contains("\"organisationLei\":\"REEVETESTLEI00000052\""));
+        assertTrue(json.contains("\"module\":\"REPORT\""));
+        assertTrue(json.contains("\"submittedAt\":\"2026-12-18T10:38:47Z\""));
+        assertTrue(json.contains("\"setId\":\"set-1\""));
+        assertFalse(older.contains("organisationLei") || older.contains("module")
+                || older.contains("submittedAt") || older.contains("setId"));
+    }
 }
