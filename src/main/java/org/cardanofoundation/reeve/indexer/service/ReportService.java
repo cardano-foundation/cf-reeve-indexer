@@ -123,7 +123,8 @@ public class ReportService {
                 .filter(ReportEntity::isIdentityVerified)
                 .map(r -> credentialRepository.findById(r.getIdentifier())
                         .map(cred -> IdentityAttestationView.from(r.getIdentifier(), r.getTxHash(),
-                                r.getBlockTime(), cred, credentialSchemaRegistry, objectMapper)))
+                                r.getBlockTime(), r.getBlockHeight(), cred, credentialSchemaRegistry,
+                                objectMapper)))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .toList();
