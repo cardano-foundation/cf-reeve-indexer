@@ -34,6 +34,8 @@ public class ReeveMetadata {
      * and is not trustworthy.
      */
     private Long blockTime;
+    /** Height (number) of the block this metadata was found in. Chain-derived, not payload-supplied. */
+    private Long blockHeight;
     private String metadataHash;
 
     private Organisation org;

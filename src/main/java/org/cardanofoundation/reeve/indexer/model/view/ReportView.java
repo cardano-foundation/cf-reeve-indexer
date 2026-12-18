@@ -51,6 +51,18 @@ public class ReportView {
 
     private Long blockTime;
 
+    private Long blockHeight;
+
+    // Only on attested reports (metadata version 2.0). Written by the publisher: covered by the signatures in
+    // identities, not checked by the indexer.
+    private String organisationLei;
+
+    private String module;
+
+    private String submittedAt;
+
+    private String setId;
+
     private Map<String, Object> data; // Assuming fields is a JSON string, adjust as necessary
 
     private List<IdentityAttestationView> identities;
@@ -70,6 +82,11 @@ public class ReportView {
                 .currency(organisationEntity.getCurrencyId())
                 .txHash(entity.getTxHash())
                 .blockTime(entity.getBlockTime())
+                .blockHeight(entity.getBlockHeight())
+                .organisationLei(entity.getOrganisationLei())
+                .module(entity.getModule())
+                .submittedAt(entity.getSubmittedAt())
+                .setId(entity.getSetId())
                 .data(transformedData)
                 .build();
     }

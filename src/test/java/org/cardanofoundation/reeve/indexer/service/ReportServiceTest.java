@@ -210,15 +210,17 @@ class ReportServiceTest {
     }
 
     @Test
-    void identitiesCarryTheBlockTimeOfTheirSigningTransaction() {
+    void identitiesCarryTheBlockOfTheirSigningTransaction() {
         ReportEntity orgSignature = report("tx-1", "org-1", 2L);
         orgSignature.setIdentityVerified(true);
         orgSignature.setIdentifier("aid-org");
         orgSignature.setBlockTime(100L);
+        orgSignature.setBlockHeight(10L);
         ReportEntity auditorSignature = report("tx-2", "org-1", 2L);
         auditorSignature.setIdentityVerified(true);
         auditorSignature.setIdentifier("aid-auditor");
         auditorSignature.setBlockTime(200L);
+        auditorSignature.setBlockHeight(20L);
         when(reportRepository.findByTxHash("tx-1")).thenReturn(Optional.of(orgSignature));
         latestVersionIs(orgSignature);
         when(reportRepository.findByOrganisationIdAndSubTypeAndIntervalAndYearAndPeriodAndVer(
@@ -236,8 +238,10 @@ class ReportServiceTest {
         assertEquals(2, identities.size());
         assertEquals("aid-org", identities.get(0).getAid());
         assertEquals(100L, identities.get(0).getBlockTime());
+        assertEquals(10L, identities.get(0).getBlockHeight());
         assertEquals("aid-auditor", identities.get(1).getAid());
         assertEquals(200L, identities.get(1).getBlockTime());
+        assertEquals(20L, identities.get(1).getBlockHeight());
     }
 
     @Test

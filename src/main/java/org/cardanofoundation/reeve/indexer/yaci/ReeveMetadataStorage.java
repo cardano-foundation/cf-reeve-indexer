@@ -32,6 +32,7 @@ import id.veridian.signify.cesr.Diger;
 import id.veridian.signify.cesr.args.RawArgs;
 import id.veridian.signify.cesr.util.CoreUtil;
 
+import org.cardanofoundation.reeve.indexer.model.domain.Metadata;
 import org.cardanofoundation.reeve.indexer.model.domain.ReeveTransactionType;
 import org.cardanofoundation.reeve.indexer.model.domain.ReportType;
 import org.cardanofoundation.reeve.indexer.model.domain.Transaction;
@@ -104,11 +105,12 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
                                 objectMapper.readValue(metadata.getBody(), ReeveMetadata.class);
                         rawMetadata.setTxHash(metadata.getTxHash());
                         // Chain context, carried over before the payload is trusted for anything:
-                        // yaci-store resolved both from the block this tx was found in, so they are
+                        // yaci-store resolved all three from the block this tx was found in, so they are
                         // the only trustworthy "when" a consumer gets. The payload's own
                         // metadata.timestamp is publisher-supplied and may say anything.
                         rawMetadata.setSlot(metadata.getSlot());
                         rawMetadata.setBlockTime(metadata.getBlockTime());
+                        rawMetadata.setBlockHeight(metadata.getBlockNumber());
                         Map metadataCborMap = (Map) CborSerializationUtil
                                 .deserialize(HexUtil.decodeHexString(metadata.getCbor()));
                         DataItem dataItem = metadataCborMap
@@ -212,6 +214,8 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
             }
             // verifiy identity
             boolean identityVerified = false;
+            // Empty for reports without a metadata section: they keep null in the version 2.0 fields.
+            Metadata attested = Optional.ofNullable(rawMetadata.getMetadata()).orElseGet(Metadata::new);
             if (rawMetadata.getType() == ReeveTransactionType.INDIVIDUAL_TRANSACTIONS) {
                 List<Transaction> transactions = new ArrayList<>(Optional.ofNullable((List<Transaction>) rawMetadata.getData()).orElse(new ArrayList<>()));
                 if(rawMetadata.getIpfs() != null) {
@@ -268,7 +272,12 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
                         .accountingRegime(rawMetadata.getAccountingRegime())
                         .fields((String) rawMetadata.getData()).identityVerified(identityVerified)
                         .metadataHash(rawMetadata.getMetadataHash())
-                        .blockTime(rawMetadata.getBlockTime()).build();
+                        .blockTime(rawMetadata.getBlockTime())
+                        .blockHeight(rawMetadata.getBlockHeight())
+                        .organisationLei(attested.getLei())
+                        .module(attested.getModule())
+                        .submittedAt(attested.getSubmittedAt())
+                        .setId(attested.getSetId()).build();
                 reportRepository.saveAndFlush(reportEntity);
             }
             if (rawMetadata.getType() == ReeveTransactionType.REPORT_V2) {
@@ -281,7 +290,12 @@ public class ReeveMetadataStorage extends TxMetadataStorageImpl {
                         .accountingRegime(rawMetadata.getAccountingRegime())
                         // .fields((String) rawMetadata.getData()).identityVerified(identityVerified) // Fields stored in contract data
                         .metadataHash(rawMetadata.getMetadataHash())
-                        .blockTime(rawMetadata.getBlockTime()).build();
+                        .blockTime(rawMetadata.getBlockTime())
+                        .blockHeight(rawMetadata.getBlockHeight())
+                        .organisationLei(attested.getLei())
+                        .module(attested.getModule())
+                        .submittedAt(attested.getSubmittedAt())
+                        .setId(attested.getSetId()).build();
                 reportRepository.saveAndFlush(reportEntity);
             }
         });

@@ -66,4 +66,16 @@ public class ReportEntity {
 
     private Long blockTime;
 
+    /** Height of the block holding this tx. Null on reports indexed before this column existed. */
+    private Long blockHeight;
+
+    // From the metadata section of attested reports (version 2.0). Null on older reports.
+    private String organisationLei;
+
+    private String module;
+
+    private String submittedAt;
+
+    private String setId;
+
 }
